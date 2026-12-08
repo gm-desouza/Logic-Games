@@ -130,18 +130,24 @@
   </div>
 
   <!-- TELA 3: MESA DE JOGO -->
-  <div id="screen-game" class="container hidden">
+<div id="screen-game" class="container hidden">
     <div class="status-bar">
       <span id="mode-badge">Clássico</span>
-      <span class="scoreboard" id="score-indicator">Pai 0 pts × 0 pts PC</span>
+      <span class="scoreboard" id="score-indicator">Vocês 0 pts × 0 pts PC</span>
       <button type="button" id="btn-open-manual-game" class="mini-help-btn">Regras</button>
     </div>
 
     <!-- Faixa de Sub-regra ou Impulso Ativo -->
     <div id="rule-banner" class="rule-banner hidden"></div>
 
+    <!-- Caixa Suspensa de Pensamento do PC -->
+    <div id="pc-thinking-toast" class="pc-thinking-toast hidden"></div>
+
+    <!-- Radar de Dica Tática (quando está perto de habilidade extra) -->
+    <div id="radar-hint-box" class="radar-hint-box hidden"></div>
+
     <div class="commentary-box" id="commentary">
-      Sua vez, Pai. Faça as honras.
+      Sua vez, Pai e Gabriel. Façam as honras.
     </div>
 
     <!-- Área Visual das Peças -->
@@ -149,13 +155,13 @@
 
     <!-- Botões de Jogada -->
     <div id="controls-area">
-      <span class="controls-label" id="controls-prompt">Quantas peças você vai tirar?</span>
+      <span class="controls-label" id="controls-prompt">Quantas peças vão tirar?</span>
       <div class="take-buttons" id="take-buttons"></div>
     </div>
   </div>
 
   <!-- TELA 4: PLACAR FINAL -->
-  <div id="screen-result" class="container hidden">
+<div id="screen-result" class="container hidden">
     <div class="result-card">
       <span class="eyebrow" id="result-eyebrow">Fim de jogo</span>
       <h2 class="result-title" id="result-title">Resultado</h2>
@@ -163,6 +169,9 @@
       <div class="score-summary-box" id="score-summary"></div>
 
       <p class="result-desc" id="result-desc"></p>
+
+      <!-- Dica real baseada no que aconteceu na partida -->
+      <div class="coach-feedback-box" id="coach-feedback"></div>
 
       <div class="result-actions">
         <button type="button" id="btn-play-again" class="btn">Jogar de novo com as mesmas regras</button>
