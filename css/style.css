@@ -612,3 +612,30 @@ input[type="number"] {
   font-weight: 500;
   transition: background-color 0.3s ease, border-color 0.3s ease;
 } 
+/* Cores distintas para cada modo no menu de configuração */
+.mode-grid [data-mode="classico"] {
+  border-left: 5px solid #3b6ea5;
+}
+.mode-grid [data-mode="classico"].selected {
+  background-color: #eef4fa;
+  border-color: #3b6ea5;
+  color: #1d3b5c;
+}
+
+.mode-grid [data-mode="tres-montes"] {
+  border-left: 5px solid #2f7a4d;
+}
+.mode-grid [data-mode="tres-montes"].selected {
+  background-color: #edf6f0;
+  border-color: #2f7a4d;
+  color: #1b4b2e;
+}
+
+.mode-grid [data-mode="dinamico"] {
+  border-left: 5px solid #c46d1e;
+}
+.mode-grid [data-mode="dinamico"].selected {
+  background-color: #fdf4e7;
+  border-color: #c46d1e;
+  color: #6b380b;
+}

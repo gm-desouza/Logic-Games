@@ -445,8 +445,8 @@
     if (estadoAtual.encerrado) {
       historicoPartida.ultimaPecaUsuario = true;
       atualizarInterface();
-      // Pausa de 3.2s para ver a mesa zerada e a pontuação final antes da tela de resultado
-      setTimeout(exibirTelaResultado, 3200);
+      // Pausa de 4.5s para ver a mesa zerada e a pontuação final antes da tela de resultado
+      setTimeout(exibirTelaResultado, 4500);
       return;
     }
 
@@ -454,12 +454,12 @@
     agendarTurnoComputador();
   }
 
-  // Cadência mais lenta: espera 1.3s após a jogada do usuário, exibe o balão do PC por 2.6s e joga
+ // Espera 2.5s para ler o resumo da própria jogada, exibe o balão do PC por 3.5s e só então joga
   function agendarTurnoComputador() {
     setTimeout(function () {
       mostrarPensamentoPC(true);
-      setTimeout(executarTurnoComputador, 2600);
-    }, 1300);
+      setTimeout(executarTurnoComputador, 3500);
+    }, 2500);
   }
 
   function executarTurnoComputador() {
@@ -494,18 +494,18 @@
       atualizarComentario(msgDin + ' Sua vez!', 'pc');
     }
 
-    atualizarInterface();
+ atualizarInterface();
 
     if (estadoAtual.encerrado) {
-      setTimeout(exibirTelaResultado, 3200);
+      setTimeout(exibirTelaResultado, 4500);
       return;
     }
 
-    // Pausa de 1.6s para o jogador ler o comentário azul do PC antes de destravar os botões
+    // Pausa de 2.5s para ler o comentário azul do PC antes de destravar os botões
     setTimeout(function () {
       turnoBloqueado = false;
       atualizarInterface();
-    }, 1600);
+    }, 2500);
   }
 
   function gerarDiagnosticoReal() {
