@@ -104,8 +104,8 @@
       var p1 = parseInt(document.getElementById('tm-p1').value, 10);
       var p2 = parseInt(document.getElementById('tm-p2').value, 10);
 
-      if (isNaN(p1) || isNaN(p2) || p1 < 12 || p2 < 12) {
-        erroEl.textContent = 'Para este modo durar bem, escolha pelo menos 12 peças em cada uma das suas duas pilhas.';
+      if (isNaN(p1) || isNaN(p2) || p1 < 16 || p2 < 16) {
+        erroEl.textContent = 'Para comportar combos de até 8 peças, escolha pelo menos 16 peças em cada uma das suas duas pilhas.';
         erroEl.style.display = 'block';
         return;
       }

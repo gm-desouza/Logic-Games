@@ -4,29 +4,26 @@
 
 const ModoTresMontes = (function () {
 
-  // 1. O Computador analisa as 2 pilhas do usuário e escolhe a Pilha C
+  // 1. O Computador analisa as 2 pilhas do usuário e escolhe a Pilha C (sempre >= 16)
   //    para quebrar simetrias e definir o rumo lógico da partida.
   function escolherPilhaC(p1, p2) {
     var soma = p1 + p2;
     var diferenca = Math.abs(p1 - p2);
-    var p3 = 18;
+    var p3 = 20;
     var bussola = '';
 
     if (diferenca <= 3) {
-      // Usuário escolheu pilhas muito parecidas -> PC cria uma pilha distante
       p3 = Math.max(p1, p2) + 9;
       bussola = 'Rumo Assimétrico: criei uma torre alta para quebrar o equilíbrio.';
     } else if (soma % 2 === 0) {
-      // Soma par -> PC escolhe um número ímpar intermediário
-      p3 = Math.floor(soma / 2) + 3;
+      p3 = Math.max(17, Math.floor(soma / 2) + 3);
       if (p3 === p1 || p3 === p2) p3 += 2;
       bussola = 'Rumo em Escada: preparei degraus para disputarmos sequências.';
     } else {
-      // Soma ímpar -> PC busca anular o XOR inicial ou forçar disputa longa
       var xorInicial = p1 ^ p2;
-      p3 = (xorInicial >= 14 && xorInicial <= 38 && xorInicial !== p1 && xorInicial !== p2)
+      p3 = (xorInicial >= 16 && xorInicial <= 42 && xorInicial !== p1 && xorInicial !== p2)
         ? xorInicial
-        : Math.min(36, Math.max(15, diferenca + 12));
+        : Math.min(40, Math.max(17, diferenca + 14));
       if (p3 === p1 || p3 === p2) p3 += 3;
       bussola = 'Rumo de Paridade: a soma binária da mesa vai testar sua paciência.';
     }
@@ -35,17 +32,13 @@ const ModoTresMontes = (function () {
   }
 
   // 2. Verifica se a nova configuração das 3 pilhas libera o Golpe Carregado
-  //    Condição A: duas pilhas não vazias ficaram com o mesmo tamanho.
-  //    Condição B: as três pilhas formam uma sequência perfeita (ex: 10, 11, 12).
   function verificarGatilhoImpulso(pilhas) {
     var vivas = pilhas.filter(function (v) { return v > 0; });
     if (vivas.length < 2) return false;
 
-    // Verifica pares iguais
     if (vivas[0] === vivas[1]) return true;
     if (vivas.length === 3 && (vivas[1] === vivas[2] || vivas[0] === vivas[2])) return true;
 
-    // Verifica sequência perfeita de 3 pilhas
     if (vivas.length === 3) {
       var ordenadas = vivas.slice().sort(function (a, b) { return a - b; });
       if (ordenadas[1] - ordenadas[0] === 1 && ordenadas[2] - ordenadas[1] === 1) {
@@ -55,8 +48,7 @@ const ModoTresMontes = (function () {
     return false;
   }
 
-  // 3. Retorna o teto de peças que o jogador da vez pode tirar
-  //    Normal: até 4 peças | Com Ficha de Impulso: até 8 peças
+  // 3. Retorna o teto de peças que o jogador da vez pode tirar (4 normal | 8 com Impulso)
   function obterLimiteDeRetirada(estado, ehComputador) {
     var temImpulso = ehComputador ? estado.impulsoPC : estado.impulsoUsuario;
     return temImpulso ? 8 : 4;
@@ -67,7 +59,6 @@ const ModoTresMontes = (function () {
     var ultimaPilha = ehComputador ? estado.ultimaPilhaPC : estado.ultimaPilhaUsuario;
     if (ultimaPilha !== indicePilha) return false;
 
-    // Só libera a pilha repetida se todas as outras pilhas já estiverem vazias
     var outrasDisponiveis = estado.pilhas.some(function (qtd, idx) {
       return idx !== indicePilha && qtd > 0;
     });
@@ -108,13 +99,11 @@ const ModoTresMontes = (function () {
     var penalidade = false;
     var bonusFinal = false;
 
-    // Penalidade por zerar uma pilha cedo demais
     if (sobraNaPilha === 0 && outrasPecas > 10) {
       pontos -= 120;
       penalidade = true;
     }
 
-    // Bônus por encerrar a partida inteira
     if (sobraNaPilha === 0 && outrasPecas === 0) {
       pontos += 250;
       bonusFinal = true;
@@ -131,7 +120,6 @@ const ModoTresMontes = (function () {
     var calculo = calcularPontosJogada(estado, indicePilha, retirada);
     estado.pilhas[indicePilha] -= retirada;
 
-    // Consome o impulso se estava ativo e verifica se a nova mesa gerou um novo impulso
     var gerouNovoImpulso = verificarGatilhoImpulso(estado.pilhas);
 
     if (ehComputador) {
@@ -144,7 +132,6 @@ const ModoTresMontes = (function () {
       estado.impulsoUsuario = gerouNovoImpulso;
     }
 
-    // Garante que a pilha selecionada na interface aponte para uma pilha válida
     if (estado.pilhas[estado.pilhaSelecionada] === 0 || pilhaEstaBloqueada(estado, estado.pilhaSelecionada, false)) {
       for (var i = 0; i < 3; i++) {
         if (estado.pilhas[i] > 0 && !pilhaEstaBloqueada(estado, i, false)) {
@@ -182,7 +169,6 @@ const ModoTresMontes = (function () {
         var calc = calcularPontosJogada(estado, i, k);
         var nota = calc.pontos;
 
-        // No modo Raciocínio IA, valoriza muito destravar o impulso e manter o XOR equilibrado
         if (estado.dificuldade === 'ia') {
           if (verificarGatilhoImpulso(simulacao)) nota += 140;
           var xorResultante = simulacao[0] ^ simulacao[1] ^ simulacao[2];

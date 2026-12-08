@@ -23,7 +23,7 @@
     <div class="rules-box">
       <p><strong>Escolha seu campo de batalha:</strong></p>
       <p>• <strong>1. Clássico (1 Pilha):</strong> O duelo tradicional, mas com pontuação. Você escolhe quantas peças vão para a mesa e qual o limite por rodada.</p>
-      <p>• <strong>2. Três Montes (Maratona Tática):</strong> Você escolhe duas pilhas e eu escolho a terceira para quebrar a sua lógica. Existe um teto de peças por turno e você precisa criar combinações na mesa para destravar jogadas gigantes.</p>
+      <p>• <strong>2. Três Montes (Maratona Tática):</strong> Você escolhe duas pilhas (mínimo 16 peças) e eu escolho a terceira para quebrar a sua lógica. Existe um teto de peças por turno e você precisa criar combinações na mesa para destravar jogadas gigantes.</p>
       <p>• <strong>3. Tabuleiro Dinâmico (50+ Peças):</strong> Uma mesa longa com casas douradas escondidas e armadilhas que mudam as regras no meio da partida.</p>
     </div>
 
@@ -76,7 +76,7 @@
       </div>
     </div>
 
-    <!-- Opções do Modo Clássico (Default ruim: 16 e 3 é múltiplo exato de m+1) -->
+    <!-- Opções do Modo Clássico -->
     <div id="params-classico" class="form-group">
       <label>3. Tamanho da mesa (cuidado: os números padrão favorecem o PC!)</label>
       <div class="inputs-row">
@@ -91,20 +91,20 @@
       </div>
     </div>
 
-    <!-- Opções do Modo Três Montes (Usuário escolhe 2 pilhas grandes, PC escolhe a 3ª) -->
+    <!-- Opções do Modo Três Montes (Mínimo 16 peças para comportar combos de 8) -->
     <div id="params-tres-montes" class="form-group hidden">
-      <label>3. Escolha as suas 2 pilhas iniciais (mínimo de 12 peças cada)</label>
+      <label>3. Escolha as suas 2 pilhas iniciais (mínimo de 16 peças cada)</label>
       <div class="inputs-row">
         <div>
           <label for="tm-p1" class="sub-label">Sua Pilha A</label>
-          <input type="number" id="tm-p1" value="16" min="12" max="40" />
+          <input type="number" id="tm-p1" value="18" min="16" max="45" />
         </div>
         <div>
           <label for="tm-p2" class="sub-label">Sua Pilha B</label>
-          <input type="number" id="tm-p2" value="24" min="12" max="40" />
+          <input type="number" id="tm-p2" value="26" min="16" max="45" />
         </div>
       </div>
-      <p class="field-hint">A <strong>Pilha C</strong> será escolhida pelo computador assim que o jogo começar, criando uma direção lógica nova para a partida durar cerca de 15 a 20 minutos.</p>
+      <p class="field-hint">O mínimo de 16 peças garante espaço para encaixar combos de 8 peças. A <strong>Pilha C</strong> será escolhida pelo computador assim que o jogo começar.</p>
     </div>
 
     <!-- Opções do Modo Dinâmico -->
@@ -184,51 +184,66 @@
 
       <div class="modal-body">
         <p>
-          Pai, neste jogo a vitória não vai para quem simplesmente pega a última peça da mesa. Como cada jogada rende pontos elevados ao quadrado (tirar 2 peças dá 40 pontos, mas tirar 6 peças dá 360 pontos!), você precisa equilibrar <strong>volume de pontos</strong> com o <strong>controle do final da partida</strong>.
+          Pai, neste jogo a vitória não vai para quem simplesmente pega a última peça da mesa. O campeão é quem termina com <strong>mais pontos no placar</strong>.
         </p>
 
-        <h3>1. A Regra de Ouro dos Pontos</h3>
+        <h3>Parte 1: O que vale para todos os 3 modos</h3>
         <p>
-          Tirar apenas 1 peça por rodada é seguro, mas rende só 10 pontos. Se o computador conseguir encaixar duas ou três jogadas grandes no meio da partida, ele abre uma vantagem no placar que nem o bônus da última peça consegue alcançar. O segredo é preparar o terreno para dar golpes grandes nos momentos certos.
+          A regra de pontuação por jogada é exatamente a mesma nos três tabuleiros. Quanto mais peças você tira de uma única vez, maior é o salto na sua pontuação (fórmula: <strong>Peças × Peças × 10</strong>):
+        </p>
+        <p>
+          • <strong>Tirar 1 peça:</strong> 10 pontos (jogada defensiva para controlar o ritmo)<br />
+          • <strong>Tirar 2 peças:</strong> 40 pontos<br />
+          • <strong>Tirar 3 peças:</strong> 90 pontos<br />
+          • <strong>Tirar 4 peças:</strong> 160 pontos<br />
+          • <strong>Tirar 5 peças:</strong> 250 pontos<br />
+          • <strong>Tirar 6 peças:</strong> 360 pontos<br />
+          • <strong>Tirar 7 peças:</strong> 490 pontos<br />
+          • <strong>Tirar 8 peças:</strong> 640 pontos!
+        </p>
+        <p>
+          Além disso, em todos os modos você ganha um <strong>bônus extra por encerrar a partida</strong> (pegar a última peça da mesa): <strong>+100 pontos</strong> no Modo Clássico e <strong>+250 pontos</strong> nos modos Três Montes e Dinâmico.
+        </p>
+        <p>
+          <strong>Dica de preparação:</strong> Se combos mais altos de peças tiradas rendem muito mais pontos, talvez você deva levar isso em consideração logo no início, na hora de decidir quantas peças colocar na mesa e qual será o limite máximo por rodada!
         </p>
 
-        <h3>2. Receita para o Modo Clássico (1 Pilha)</h3>
+        <h3>Parte 2: Regras e Estratégias de Cada Tabuleiro</h3>
+
+        <p><strong>1. Modo Clássico (1 Pilha)</strong></p>
         <p>
-          Aqui a matemática é direta. Some o número máximo de peças permitidas por jogada com 1. Se o máximo for 3, o seu número mágico é <strong>4</strong>.
-        </p>
-        <p>
-          • <strong>Na hora de montar a mesa:</strong> Nunca deixe o total de peças ser um múltiplo exato do seu número mágico (como 16 peças com limite 3), pois quem começa nessa mesa perde se o adversário jogar certo. Escolha números quebrados, como 17, 18 ou 19.
-        </p>
-        <p>
-          • <strong>Durante a partida:</strong> Sempre que possível, deixe para mim uma quantidade de peças que seja múltipla do número mágico (12, 8 ou 4). Assim você controla o ritmo e ainda garante o bônus de última peça.
+          • <strong>Como funciona:</strong> É o duelo direto em uma única pilha, onde você define o total de peças e o limite máximo por rodada antes de começar.<br />
+          • <strong>Como vencer:</strong> Some o limite máximo por jogada com 1 para descobrir o seu <strong>número mágico</strong> (se o máximo for 3, o número mágico é <strong>4</strong>). Nunca monte uma mesa com um múltiplo exato desse número (como 16 peças com limite 3). Escolha 17, 18 ou 19, deixe sempre múltiplos de 4 para o computador e garanta os golpes mais altos junto com o bônus final de +100 pontos.
         </p>
 
-        <h3>3. Receita para os Três Montes (Maratona Tática)</h3>
+        <p><strong>2. Modo Três Montes (Maratona Tática)</strong></p>
         <p>
-          Neste modo você escolhe duas pilhas e eu escolho a terceira para quebrar a sua simetria. Além disso, existem três regras que tornam cada partida única:
-        </p>
-        <p>
-          • <strong>Teto Normal de 4 Peças:</strong> No turno comum, ninguém pode tirar mais do que 4 peças de uma vez. Isso impede que alguém esvazie uma pilha inteira logo no começo.
-        </p>
-        <p>
-          • <strong>Como destravar o Golpe Carregado (até 8 peças):</strong> Se a sua jogada deixar <strong>duas pilhas com exatamente o mesmo número de peças</strong> ou deixar as três pilhas em <strong>sequência perfeita</strong> (por exemplo: 10, 11 e 12), você ganha uma <strong>Ficha de Impulso</strong>! Na sua próxima rodada, o seu limite dobra e você pode arrancar até 8 peças de uma vez para fazer 640 pontos em um único lance.
-        </p>
-        <p>
-          • <strong>Fadiga de Coluna:</strong> Você não pode atacar a mesma pilha duas rodadas seguidas. Depois de tirar peças da Pilha A, ela fica bloqueada para você no seu próximo turno, obrigando você a alternar o raciocínio entre as três colunas.
-        </p>
-        <p>
-          • <strong>Cuidado ao esvaziar pilhas cedo:</strong> Zerar uma pilha enquanto ainda existem mais de 10 peças somadas nas outras colunas dá uma penalidade de 120 pontos no seu placar. Deixe para fechar as pilhas apenas na reta final.
+          • <strong>Como funciona:</strong> Você escolhe o tamanho de duas pilhas (A e B, com mínimo de 16 peças cada) e o computador escolhe a terceira (Pilha C) para quebrar a sua simetria e definir o estilo da partida. No turno normal o teto é de <strong>4 peças</strong> (160 pontos) e você <strong>não pode atacar a mesma pilha duas vezes seguidas</strong> (ela fica bloqueada com borda tracejada vermelha por um turno).<br />
+          • <strong>Como liberar o Golpe Carregado (até 8 peças / 640 pontos):</strong> Se a sua jogada deixar <strong>duas pilhas com exatamente o mesmo número de peças</strong> ou colocar as três em <strong>sequência perfeita</strong> (por exemplo: 10, 11 e 12), você ganha uma <strong>Ficha de Impulso</strong> para o seu próximo turno.<br />
+          • <strong>Quando segurar ou arriscar aqui:</strong> Segure (tire 1 ou 2 peças) se o computador estiver com o Golpe Carregado ativo ou se você puder forçar uma armadilha para ele. Arrisque tudo sempre que destravar o teto de 8 peças: um único golpe de 7 ou 8 peças (490 a 640 pontos) vale mais do que dezenas de jogadas curtas.<br />
+          • <strong>Cuidado com a penalidade:</strong> Se você zerar uma pilha enquanto ainda restarem mais de 10 peças somadas nas outras duas colunas, você <strong>perde 120 pontos</strong>.
         </p>
 
-        <h3>4. Receita para o Tabuleiro Dinâmico (50+ Peças)</h3>
+        <p><strong>3. Modo Dinâmico (50+ Peças e Armadilhas)</strong></p>
         <p>
-          Em uma mesa longa, o jogo muda de cara no meio do caminho:
+          • <strong>Como identificar as casas especiais no tabuleiro:</strong> Olhe para as peças desenhadas na tela. A maioria é bege, mas existem peças pintadas de <strong>amarelo dourado (Casas Douradas)</strong> e peças pintadas de <strong>vermelho (Casas de Mutação)</strong>. Cada peça representa a posição da contagem regressiva da mesa.<br />
+          • <strong>O que elas fazem:</strong> Parar exatamente em uma <strong>Casa Dourada (amarela)</strong> dá <strong>+120 pontos extras</strong> na hora. Parar em uma <strong>Casa de Mutação (vermelha)</strong> ativa uma regra temporária no topo da tela (como proibir repetir a última jogada ou exigir sobra par).<br />
+          • <strong>Quando segurar ou arriscar aqui:</strong> Conte quantas peças faltam até a próxima bolinha amarela. Se estiver perto, segure (tire 1 ou 2 peças) para cravar a parada em cima dela e não deixar o bônus de bandeja para o computador. Use as mutações vermelhas para travar as jogadas altas do computador na rodada seguinte.
         </p>
+
+        <h3>Parte 3: Resumão da Vitória (Os 6 Pontos de Manipulação)</h3>
         <p>
-          • <strong>Mire nas Casas Douradas:</strong> Observe o contador de peças restantes. Se faltar pouco para alcançar uma casa dourada escondida, calcule a sua retirada exata para parar em cima dela e ganhar 120 pontos extras.
+          1. <strong>A montagem da mesa antes do jogo começar:</strong> No Clássico, fuja dos múltiplos de m+1. Nos Três Montes, lembre-se de que as duas pilhas que você escolher definem como a IA vai montar a terceira pilha e qual será o estilo lógico do duelo.<br />
+          2. <strong>O tamanho de cada retirada:</strong> Não jogue apenas no automático tirando 1 peça. Calcule o salto quadrático (Peças × Peças × 10) e busque criar oportunidades para retirar 4, 6 ou 8 peças de uma vez.<br />
+          3. <strong>O destravamento de combos (Três Montes):</strong> Manipule as colunas para igualar duas pilhas ou formar uma sequência e ganhar o Golpe Carregado de até 8 peças.<br />
+          4. <strong>O controle das casas especiais (Dinâmico):</strong> Mire nas bolinhas amarelas para somar +120 pontos e use as mutações vermelhas para restringir as jogadas do computador.<br />
+          5. <strong>Forçar a IA a ser penalizada:</strong> Nos Três Montes, conduza o jogo para que as pilhas fiquem baixas de forma desigual, tentando obrigar o computador a zerar uma pilha antes da hora e perder 120 pontos.<br />
+          6. <strong>Garantir a última peça:</strong> Administre a reta final para ser você quem limpa a mesa, fechando o placar com o bônus extra de +100 ou +250 pontos.
         </p>
+
+        <h3>Créditos e Inspiração</h3>
         <p>
-          • <strong>Use as Mutações a seu favor:</strong> Quando alguém cai em uma casa vermelha de mutação, uma regra temporária entra em vigor (como proibir repetir a última jogada ou exigir que sobre um número par na mesa). Se você perceber que a regra ativa vai travar as opções altas do computador na rodada seguinte, force a passagem do turno para ele.
+          Este projeto é uma adaptação lúdica e estratégica do clássico <strong>Jogo do NIM</strong>, inspirado nos materiais didáticos e desafios de lógica e programação desenvolvidos pelo <strong>IME-USP (Instituto de Matemática e Estatística da Universidade de São Paulo)</strong>.
         </p>
       </div>
 
