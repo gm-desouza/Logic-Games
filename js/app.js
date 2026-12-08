@@ -1,5 +1,5 @@
 // ============================================================================
-// CONTROLADOR DA INTERFACE (Ritmo humano, Radar Tático e Diagnóstico Real)
+// CONTROLADOR DA INTERFACE (Ritmo cadenciado, Comentários Azuis e Radar)
 // ============================================================================
 
 (function () {
@@ -7,11 +7,8 @@
   var dificuldadeSelecionada = 'medium';
   var estadoAtual = null;
   var turnoBloqueado = false;
-
-  // Registro de métricas da partida para gerar a dica real no final
   var historicoPartida = {};
 
-  // 12 frases variadas para a caixa suspensa enquanto o computador "pensa"
   var frasesPensamentoPC = [
     'Meu algoritmo está pensando na melhor forma de irritar vocês...',
     'Calculando a jogada exata para bagunçar os planos do Pai e do Gabriel...',
@@ -41,13 +38,16 @@
     telas[nomeTela].classList.remove('hidden');
   }
 
-  function atualizarComentario(texto, destacar) {
+  // estilo: 'normal' | 'user-highlight' | 'pc'
+  function atualizarComentario(texto, estilo) {
     var caixa = document.getElementById('commentary');
     caixa.textContent = texto;
-    if (destacar) {
+    caixa.classList.remove('highlight', 'pc-commentary');
+
+    if (estilo === 'pc') {
+      caixa.classList.add('pc-commentary');
+    } else if (estilo === 'user-highlight') {
       caixa.classList.add('highlight');
-    } else {
-      caixa.classList.remove('highlight');
     }
   }
 
@@ -186,18 +186,17 @@
       var msgAbertura = (modoSelecionado === 'tres-montes')
         ? 'Escolhi ' + estadoAtual.pilhaCEscolhida + ' peças para a Pilha C (' + estadoAtual.bussola + ') e eu abro o jogo.'
         : 'Eu abro a partida desta vez, Pai e Gabriel. Observem minha primeira jogada.';
-      atualizarComentario(msgAbertura, false);
+      atualizarComentario(msgAbertura, 'pc');
       atualizarInterface();
       agendarTurnoComputador();
     } else {
       var msgSuaVez = (modoSelecionado === 'tres-montes')
         ? 'Escolhi ' + estadoAtual.pilhaCEscolhida + ' peças para a Pilha C. ' + estadoAtual.bussola + ' Sua vez, Pai e Gabriel!'
         : 'Vocês começam, Pai e Gabriel. Escolham a primeira jogada.';
-      atualizarComentario(msgSuaVez, false);
+      atualizarComentario(msgSuaVez, modoSelecionado === 'tres-montes' ? 'pc' : 'normal');
     }
   }
 
-  // Radar Tático: detecta se há uma oportunidade especial ao alcance na rodada atual
   function atualizarRadarTatico() {
     var radarEl = document.getElementById('radar-hint-box');
     if (turnoBloqueado || estadoAtual.encerrado) {
@@ -211,7 +210,6 @@
       if (estadoAtual.impulsoUsuario) {
         dica = 'Habilidade Ativa: Golpe Carregado liberado! Vocês podem tirar até 8 peças (640 pts) agora.';
       } else {
-        // Verifica se existe alguma jogada válida que destrave o Golpe Carregado
         var teto = ModoTresMontes.obterLimiteDeRetirada(estadoAtual, false);
         var achouCombo = false;
         for (var i = 0; i < 3; i++) {
@@ -260,7 +258,6 @@
     }
   }
 
-  // Renderização da mesa e dos controles
   function atualizarInterface() {
     document.getElementById('score-indicator').textContent =
       'Vocês ' + estadoAtual.scoreUsuario + ' pts × ' + estadoAtual.scorePC + ' pts PC';
@@ -271,12 +268,12 @@
       banner.classList.remove('hidden');
     } else if (estadoAtual.modo === 'tres-montes') {
       document.getElementById('mode-badge').textContent = 'Três Montes (Teto ' + (estadoAtual.impulsoUsuario ? 8 : 4) + ')';
+      // Banner aparece SOMENTE quando o Golpe Carregado estiver ativo (sem mensagem permanente)
       if (estadoAtual.impulsoUsuario) {
         banner.textContent = 'Golpe Carregado Ativo! Limite de até 8 peças liberado para vocês neste turno.';
         banner.classList.remove('hidden');
       } else {
-        banner.textContent = 'Teto normal: 4 peças. Iguale duas pilhas ou forme uma sequência para destravar 8 peças!';
-        banner.classList.remove('hidden');
+        banner.classList.add('hidden');
       }
     } else {
       banner.classList.add('hidden');
@@ -420,7 +417,7 @@
     var resumo;
     if (estadoAtual.modo === 'classico') {
       resumo = ModoClassico.aplicarJogada(estadoAtual, retirada, false);
-      atualizarComentario('Vocês tiraram ' + retirada + ' (' + formatarPontos(resumo.pontos) + '). Agora é a minha vez.', false);
+      atualizarComentario('Vocês tiraram ' + retirada + ' (' + formatarPontos(resumo.pontos) + '). Agora é a minha vez.', 'normal');
 
     } else if (estadoAtual.modo === 'tres-montes') {
       var nomes = ['Pilha A', 'Pilha B', 'Pilha C'];
@@ -433,7 +430,7 @@
       var msg = 'Vocês tiraram ' + retirada + ' da ' + pilhaUsada + ' (' + formatarPontos(resumo.pontos) + ').';
       if (resumo.penalidade) msg += ' Penalidade de 120 pts por zerar pilha cedo!';
       if (resumo.gerouNovoImpulso) msg += ' Equilibraram a mesa e ganharam Impulso (até 8 peças) para a próxima!';
-      atualizarComentario(msg, resumo.gerouNovoImpulso);
+      atualizarComentario(msg, resumo.gerouNovoImpulso ? 'user-highlight' : 'normal');
 
     } else {
       resumo = ModoDinamico.aplicarJogada(estadoAtual, retirada, false);
@@ -442,14 +439,14 @@
       var texto = 'Vocês tiraram ' + retirada + ' (' + formatarPontos(resumo.pontos) + ').';
       if (resumo.caiuNaDourada) texto += ' Casa Dourada (+120 pts)!';
       if (resumo.ativouMutacao) texto += ' Ativaram uma mutação na regra!';
-      atualizarComentario(texto, resumo.caiuNaDourada || resumo.ativouMutacao);
+      atualizarComentario(texto, (resumo.caiuNaDourada || resumo.ativouMutacao) ? 'user-highlight' : 'normal');
     }
 
     if (estadoAtual.encerrado) {
       historicoPartida.ultimaPecaUsuario = true;
       atualizarInterface();
-      // Pausa de 2.2s para ver a mesa zerada e a pontuação final antes da tela de resultado
-      setTimeout(exibirTelaResultado, 2200);
+      // Pausa de 3.2s para ver a mesa zerada e a pontuação final antes da tela de resultado
+      setTimeout(exibirTelaResultado, 3200);
       return;
     }
 
@@ -457,12 +454,12 @@
     agendarTurnoComputador();
   }
 
-  // Cadência de pensamento do PC: espera 700ms, exibe a caixa suspensa por 1.8s e só então joga
+  // Cadência mais lenta: espera 1.3s após a jogada do usuário, exibe o balão do PC por 2.6s e joga
   function agendarTurnoComputador() {
     setTimeout(function () {
       mostrarPensamentoPC(true);
-      setTimeout(executarTurnoComputador, 1800);
-    }, 700);
+      setTimeout(executarTurnoComputador, 2600);
+    }, 1300);
   }
 
   function executarTurnoComputador() {
@@ -472,7 +469,7 @@
     if (estadoAtual.modo === 'classico') {
       var k = ModoClassico.escolherJogadaComputador(estadoAtual);
       var res = ModoClassico.aplicarJogada(estadoAtual, k, true);
-      atualizarComentario('Tirei ' + k + ' peça' + (k > 1 ? 's' : '') + ' (' + formatarPontos(res.pontos) + '). Sua vez, Pai e Gabriel!', true);
+      atualizarComentario('Tirei ' + k + ' peça' + (k > 1 ? 's' : '') + ' (' + formatarPontos(res.pontos) + '). Sua vez, Pai e Gabriel!', 'pc');
 
     } else if (estadoAtual.modo === 'tres-montes') {
       var jogada = ModoTresMontes.escolherJogadaComputador(estadoAtual);
@@ -484,7 +481,7 @@
 
       var aviso = 'Tirei ' + jogada.retirada + ' da ' + nomes[jogada.pilha] + ' (' + formatarPontos(resTM.pontos) + ').';
       if (resTM.gerouNovoImpulso) aviso += ' Destravei meu Golpe Carregado para o próximo turno!';
-      atualizarComentario(aviso + ' Sua vez!', true);
+      atualizarComentario(aviso + ' Sua vez!', 'pc');
 
     } else {
       var kDin = ModoDinamico.escolherJogadaComputador(estadoAtual);
@@ -494,25 +491,23 @@
       var msgDin = 'Tirei ' + kDin + ' (' + formatarPontos(resDin.pontos) + ').';
       if (resDin.caiuNaDourada) msgDin += ' Peguei uma Casa Dourada!';
       if (resDin.ativouMutacao) msgDin += ' Ativei uma mutação de regra!';
-      atualizarComentario(msgDin + ' Sua vez!', true);
+      atualizarComentario(msgDin + ' Sua vez!', 'pc');
     }
 
     atualizarInterface();
 
     if (estadoAtual.encerrado) {
-      // Pausa de 2.2s para ver o golpe final do PC no tabuleiro antes de abrir o placar
-      setTimeout(exibirTelaResultado, 2200);
+      setTimeout(exibirTelaResultado, 3200);
       return;
     }
 
-    // Pequena pausa de 900ms antes de reabilitar os botões para o jogador ler o que o PC fez
+    // Pausa de 1.6s para o jogador ler o comentário azul do PC antes de destravar os botões
     setTimeout(function () {
       turnoBloqueado = false;
       atualizarInterface();
-    }, 900);
+    }, 1600);
   }
 
-  // Gera uma dica real e específica baseada no que aconteceu na partida
   function gerarDiagnosticoReal() {
     if (estadoAtual.modo === 'classico') {
       var magico = estadoAtual.maxRetirada + 1;
@@ -535,7 +530,6 @@
       return 'Boa disputa de colunas! Para pressionar mais a IA na próxima, tentem montar pilhas iniciais com diferença pequena (ex: 18 e 20) para forçar o computador a criar uma Pilha C assimétrica.';
     }
 
-    // Modo Dinâmico
     if (historicoPartida.douradasPC > historicoPartida.douradasUsuario) {
       return 'O computador conquistou mais Casas Douradas (+120 pts cada) do que vocês. Contem as bolinhas amarelas na fila e usem jogadas curtas de 1 ou 2 peças para travar a contagem exatamente em cima delas.';
     }
