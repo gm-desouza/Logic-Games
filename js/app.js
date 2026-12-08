@@ -1,5 +1,5 @@
 // ============================================================================
-// CONTROLADOR DA INTERFACE (Ritmo cadenciado, Comentários Azuis e Radar)
+// CONTROLADOR DA INTERFACE (Ritmo +1s, Cores por Modo e Botão de Desistência)
 // ============================================================================
 
 (function () {
@@ -24,6 +24,17 @@
     'Quase lá: encontrei uma linha de raciocínio bem interessante aqui.'
   ];
 
+  var frasesDebocheDesistencia = [
+    'Já entregaram os pontos, Pai e Gabriel? Eu nem tinha usado 10% do meu processador!',
+    'Bandeira branca tão cedo? Vou anotar essa vitória fácil no meu histórico!',
+    'Sabia que a matemática ia assustar vocês! Quando quiserem uma aula, é só clicar em jogar de novo.',
+    'Fugindo da mesa antes do fim? O algoritmo agradece a gentileza, Pai e Gabriel!',
+    'Desistir também é uma estratégia... a estratégia preferida de quem já estava sem saída!',
+    'Nem precisou contar as últimas peças: o Pai e o Gabriel correram da raia!',
+    'Vou salvar esse abandono como troféu na minha memória RAM. Tentem de novo se tiverem coragem!',
+    'Opa, apertaram o botão do pânico! Respirem fundo, leiam o Manual e voltem para a revanche.'
+  ];
+
   var telas = {
     intro: document.getElementById('screen-intro'),
     setup: document.getElementById('screen-setup'),
@@ -38,7 +49,6 @@
     telas[nomeTela].classList.remove('hidden');
   }
 
-  // estilo: 'normal' | 'user-highlight' | 'pc'
   function atualizarComentario(texto, estilo) {
     var caixa = document.getElementById('commentary');
     caixa.textContent = texto;
@@ -121,12 +131,38 @@
     });
   });
 
-  // Iniciar Partida
+  // Iniciar, Reiniciar e Desistir
   document.getElementById('btn-start-match').addEventListener('click', iniciarPartida);
   document.getElementById('btn-play-again').addEventListener('click', iniciarPartida);
   document.getElementById('btn-change-mode').addEventListener('click', function () {
     mostrarTela('setup');
   });
+  document.getElementById('btn-forfeit').addEventListener('click', desistirDaPartida);
+
+  function desistirDaPartida() {
+    if (!estadoAtual || estadoAtual.encerrado) return;
+    estadoAtual.encerrado = true;
+    turnoBloqueado = true;
+    mostrarPensamentoPC(false);
+
+    var deboche = frasesDebocheDesistencia[Math.floor(Math.random() * frasesDebocheDesistencia.length)];
+    var scoreUser = estadoAtual.scoreUsuario;
+    var scorePC = estadoAtual.scorePC;
+
+    document.getElementById('result-eyebrow').textContent = 'Abandono de Mesa';
+    document.getElementById('result-title').textContent = 'Vocês desistiram!';
+    document.getElementById('result-desc').textContent = deboche;
+
+    document.getElementById('score-summary').innerHTML =
+      '<div class="score-row"><span>Pontuação Pai & Gabriel (antes de fugir)</span><strong>' + scoreUser + ' pts</strong></div>' +
+      '<div class="score-row"><span>Pontuação do Computador</span><strong>' + scorePC + ' pts</strong></div>';
+
+    document.getElementById('coach-feedback').innerHTML =
+      '<strong>Conselho do Algoritmo:</strong>' +
+      'Nunca abandone o tabuleiro antes do fim! Mesmo atrás no placar, um único Golpe Carregado de 8 peças (640 pts) ou o bônus final de +250 pts vira o jogo em dois lances.';
+
+    mostrarTela('result');
+  }
 
   function iniciarPartida() {
     var erroEl = document.getElementById('setup-error');
@@ -268,7 +304,6 @@
       banner.classList.remove('hidden');
     } else if (estadoAtual.modo === 'tres-montes') {
       document.getElementById('mode-badge').textContent = 'Três Montes (Teto ' + (estadoAtual.impulsoUsuario ? 8 : 4) + ')';
-      // Banner aparece SOMENTE quando o Golpe Carregado estiver ativo (sem mensagem permanente)
       if (estadoAtual.impulsoUsuario) {
         banner.textContent = 'Golpe Carregado Ativo! Limite de até 8 peças liberado para vocês neste turno.';
         banner.classList.remove('hidden');
@@ -283,6 +318,7 @@
 
     var board = document.getElementById('board-area');
     board.innerHTML = '';
+    board.className = 'board-area board-mode-' + estadoAtual.modo;
 
     if (estadoAtual.modo === 'tres-montes') {
       renderizarTabuleiroTresMontes(board);
@@ -445,8 +481,8 @@
     if (estadoAtual.encerrado) {
       historicoPartida.ultimaPecaUsuario = true;
       atualizarInterface();
-      // Pausa de 4.5s para ver a mesa zerada e a pontuação final antes da tela de resultado
-      setTimeout(exibirTelaResultado, 4500);
+      // +1s: 5.5s para ver a mesa zerada antes da tela de resultado
+      setTimeout(exibirTelaResultado, 5500);
       return;
     }
 
@@ -454,12 +490,13 @@
     agendarTurnoComputador();
   }
 
- // Espera 2.5s para ler o resumo da própria jogada, exibe o balão do PC por 3.5s e só então joga
+  // +1s em cada etapa: 3.5s para ler a própria jogada + 4.5s lendo a provocação do PC
   function agendarTurnoComputador() {
     setTimeout(function () {
+      if (estadoAtual.encerrado) return;
       mostrarPensamentoPC(true);
-      setTimeout(executarTurnoComputador, 3500);
-    }, 2500);
+      setTimeout(executarTurnoComputador, 4500);
+    }, 3500);
   }
 
   function executarTurnoComputador() {
@@ -494,18 +531,19 @@
       atualizarComentario(msgDin + ' Sua vez!', 'pc');
     }
 
- atualizarInterface();
+    atualizarInterface();
 
     if (estadoAtual.encerrado) {
-      setTimeout(exibirTelaResultado, 4500);
+      setTimeout(exibirTelaResultado, 5500);
       return;
     }
 
-    // Pausa de 2.5s para ler o comentário azul do PC antes de destravar os botões
+    // +1s: 3.5s para ler o comentário azul do PC antes de liberar os botões
     setTimeout(function () {
+      if (estadoAtual.encerrado) return;
       turnoBloqueado = false;
       atualizarInterface();
-    }, 2500);
+    }, 3500);
   }
 
   function gerarDiagnosticoReal() {

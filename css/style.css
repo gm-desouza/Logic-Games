@@ -639,3 +639,60 @@ input[type="number"] {
   border-color: #c46d1e;
   color: #6b380b;
 }
+/* Cores distintas para os botões de dificuldade */
+.option-grid [data-diff="medium"] {
+  border-left: 5px solid #b78828;
+}
+.option-grid [data-diff="medium"].selected {
+  background-color: #fbf7ec;
+  border-color: #b78828;
+  color: #5c4310;
+}
+
+.option-grid [data-diff="ia"] {
+  border-left: 5px solid #6b46c1;
+}
+.option-grid [data-diff="ia"].selected {
+  background-color: #f3effa;
+  border-color: #6b46c1;
+  color: #3b2075;
+}
+
+/* Cores das peças na mesa acompanhando o modo escolhido */
+.board-mode-classico .piece {
+  background-color: #3b6ea5;
+  border-color: #29507a;
+}
+
+.board-mode-tres-montes .piece {
+  background-color: #2f7a4d;
+  border-color: #1f5434;
+}
+
+.board-mode-dinamico .piece:not(.trap-gold):not(.trap-mutation) {
+  background-color: #c46d1e;
+  border-color: #914e12;
+}
+
+/* Botão discreto de desistir na mesa */
+.forfeit-row {
+  margin-top: 22px;
+  text-align: center;
+}
+
+.btn-forfeit {
+  background: transparent;
+  border: 1px solid #d1c9ba;
+  color: #7a7267;
+  font-size: 0.82rem;
+  padding: 7px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-forfeit:hover {
+  border-color: #b5382a;
+  color: #b5382a;
+  background-color: #fdf6f5;
+}
