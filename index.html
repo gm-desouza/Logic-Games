@@ -35,7 +35,7 @@
     <button type="button" id="btn-open-manual-intro" class="btn btn-secondary">Ler o Manual de Estratégia (Como vencer a IA)</button>
   </div>
 
-  <!-- TELA 2: CONFIGURAÇÃO DA PARTIDA -->
+<!-- TELA 2: CONFIGURAÇÃO DA PARTIDA -->
   <div id="screen-setup" class="container hidden">
     <div class="section-header">
       <span class="eyebrow">Preparação</span>
@@ -59,41 +59,27 @@
           <span>50+ peças e armadilhas</span>
         </button>
       </div>
-    </div>
-
-    <!-- Dificuldade -->
-    <div class="form-group">
-      <label>2. Como eu devo jogar?</label>
-      <div class="option-grid">
-        <button type="button" class="option-btn selected" data-diff="medium">
-          <strong>Nível Médio</strong>
-          <span>Mistura boas jogadas com alguns palpites.</span>
-        </button>
-        <button type="button" class="option-btn" data-diff="ia">
-          <strong>Raciocínio IA</strong>
-          <span>Calcula a mesa inteira e não perdoa vacilos.</span>
-        </button>
-      </div>
+      <p class="field-hint">Dificuldade <strong>Moderada Adaptativa</strong>: o algoritmo ajusta o próprio raciocínio conforme o desempenho do Pai e do Gabriel na partida.</p>
     </div>
 
     <!-- Opções do Modo Clássico -->
     <div id="params-classico" class="form-group">
-      <label>3. Tamanho da mesa (cuidado: os números padrão favorecem o PC!)</label>
+      <label>2. Tamanho da mesa (máx. 120 peças)</label>
       <div class="inputs-row">
         <div>
           <label for="cls-n" class="sub-label">Total de peças</label>
-          <input type="number" id="cls-n" value="16" min="2" />
+          <input type="number" id="cls-n" value="16" min="2" max="120" />
         </div>
         <div>
           <label for="cls-m" class="sub-label">Máximo por jogada</label>
-          <input type="number" id="cls-m" value="3" min="1" />
+          <input type="number" id="cls-m" value="3" min="1" max="15" />
         </div>
       </div>
     </div>
 
     <!-- Opções do Modo Três Montes -->
     <div id="params-tres-montes" class="form-group hidden">
-      <label>3. Escolham as 2 pilhas iniciais (mínimo de 16 peças cada)</label>
+      <label>2. Escolham as 2 pilhas iniciais (16 a 45 peças cada)</label>
       <div class="inputs-row">
         <div>
           <label for="tm-p1" class="sub-label">Pilha A</label>
@@ -104,20 +90,20 @@
           <input type="number" id="tm-p2" value="26" min="16" max="45" />
         </div>
       </div>
-      <p class="field-hint">O mínimo de 16 peças garante espaço para encaixar combos de 8 peças. A <strong>Pilha C</strong> será escolhida pelo computador assim que o jogo começar.</p>
+      <p class="field-hint">O mínimo de 16 peças garante espaço para combos de até 8 peças. A <strong>Pilha C</strong> será escolhida pelo computador ao iniciar.</p>
     </div>
 
     <!-- Opções do Modo Dinâmico -->
     <div id="params-dinamico" class="form-group hidden">
-      <label>3. Maratona tática (mínimo de 50 peças)</label>
+      <label>2. Maratona tática (50 a 120 peças)</label>
       <div class="inputs-row">
         <div>
-          <label for="din-n" class="sub-label">Total de peças (mín. 50)</label>
-          <input type="number" id="din-n" value="60" min="50" />
+          <label for="din-n" class="sub-label">Total de peças (50 a 120)</label>
+          <input type="number" id="din-n" value="60" min="50" max="120" />
         </div>
         <div>
           <label for="din-m" class="sub-label">Máximo por jogada (mín. 3)</label>
-          <input type="number" id="din-m" value="3" min="3" />
+          <input type="number" id="din-m" value="3" min="3" max="12" />
         </div>
       </div>
       <p class="field-hint">Casas douradas e armadilhas que mudam a regra do jogo vão aparecer espalhadas pela mesa.</p>

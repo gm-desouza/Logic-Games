@@ -1,12 +1,12 @@
 // ============================================================================
-// CONTROLADOR DA INTERFACE (Ritmo +1s, Cores por Modo e Botão de Desistência)
+// CONTROLADOR DA INTERFACE (Dificuldade Moderada Adaptativa + Tema Azul IA)
 // ============================================================================
 
 (function () {
   var modoSelecionado = 'classico';
-  var dificuldadeSelecionada = 'medium';
   var estadoAtual = null;
   var turnoBloqueado = false;
+  var timerTurno = null;
   var historicoPartida = {};
 
   var frasesPensamentoPC = [
@@ -41,6 +41,13 @@
     game: document.getElementById('screen-game'),
     result: document.getElementById('screen-result')
   };
+
+  function limparTimerPendente() {
+    if (timerTurno) {
+      clearTimeout(timerTurno);
+      timerTurno = null;
+    }
+  }
 
   function mostrarTela(nomeTela) {
     Object.keys(telas).forEach(function (chave) {
@@ -90,6 +97,24 @@
     };
   }
 
+  // Motor de Adaptação: ajusta o rigor da IA (0.25 a 0.88) conforme o desempenho de vocês
+  function calibrarDificuldadeAdaptativa(jogadaBrilhante, sofreuPenalidade) {
+    var nivel = estadoAtual.nivelAdaptativo || 0.50;
+
+    if (jogadaBrilhante) nivel += 0.12;
+    if (sofreuPenalidade) nivel -= 0.12;
+
+    var saldo = estadoAtual.scoreUsuario - estadoAtual.scorePC;
+    if (saldo >= 150) {
+      nivel += 0.08;
+    } else if (saldo <= -150) {
+      nivel -= 0.08;
+    }
+
+    // Mantém sempre dentro da faixa moderada justa (piso 0.25, teto 0.88)
+    estadoAtual.nivelAdaptativo = Math.max(0.25, Math.min(0.88, nivel));
+  }
+
   // Controle do Modal do Manual de Estratégia
   var modalManual = document.getElementById('modal-manual');
   function abrirManual() { modalManual.classList.remove('hidden'); }
@@ -121,26 +146,18 @@
     });
   });
 
-  document.querySelectorAll('[data-diff]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      document.querySelectorAll('[data-diff]').forEach(function (b) {
-        b.classList.remove('selected');
-      });
-      btn.classList.add('selected');
-      dificuldadeSelecionada = btn.getAttribute('data-diff');
-    });
-  });
-
   // Iniciar, Reiniciar e Desistir
   document.getElementById('btn-start-match').addEventListener('click', iniciarPartida);
   document.getElementById('btn-play-again').addEventListener('click', iniciarPartida);
   document.getElementById('btn-change-mode').addEventListener('click', function () {
+    limparTimerPendente();
     mostrarTela('setup');
   });
   document.getElementById('btn-forfeit').addEventListener('click', desistirDaPartida);
 
   function desistirDaPartida() {
     if (!estadoAtual || estadoAtual.encerrado) return;
+    limparTimerPendente();
     estadoAtual.encerrado = true;
     turnoBloqueado = true;
     mostrarPensamentoPC(false);
@@ -165,6 +182,7 @@
   }
 
   function iniciarPartida() {
+    limparTimerPendente();
     var erroEl = document.getElementById('setup-error');
     erroEl.style.display = 'none';
     reiniciarHistorico();
@@ -173,12 +191,12 @@
       var n = parseInt(document.getElementById('cls-n').value, 10);
       var m = parseInt(document.getElementById('cls-m').value, 10);
 
-      if (isNaN(n) || isNaN(m) || n < 2 || m < 1 || m >= n) {
-        erroEl.textContent = 'Escolha pelo menos 2 peças na mesa e um máximo menor que o total.';
+      if (isNaN(n) || isNaN(m) || n < 2 || n > 120 || m < 1 || m >= n) {
+        erroEl.textContent = 'Escolha entre 2 e 120 peças na mesa e um máximo menor que o total.';
         erroEl.style.display = 'block';
         return;
       }
-      estadoAtual = ModoClassico.criarEstadoInicial(n, m, dificuldadeSelecionada);
+      estadoAtual = ModoClassico.criarEstadoInicial(n, m);
       if (n % (m + 1) === 0) historicoPartida.mesaInicialClassicoRuim = true;
       document.getElementById('mode-badge').textContent = 'Clássico (Máx ' + m + ')';
 
@@ -186,8 +204,8 @@
       var p1 = parseInt(document.getElementById('tm-p1').value, 10);
       var p2 = parseInt(document.getElementById('tm-p2').value, 10);
 
-      if (isNaN(p1) || isNaN(p2) || p1 < 16 || p2 < 16) {
-        erroEl.textContent = 'Para comportar combos de até 8 peças, escolha pelo menos 16 peças em cada uma das suas duas pilhas.';
+      if (isNaN(p1) || isNaN(p2) || p1 < 16 || p2 < 16 || p1 > 45 || p2 > 45) {
+        erroEl.textContent = 'Escolha entre 16 e 45 peças em cada uma das suas duas pilhas.';
         erroEl.style.display = 'block';
         return;
       }
@@ -196,19 +214,19 @@
         erroEl.style.display = 'block';
         return;
       }
-      estadoAtual = ModoTresMontes.criarEstadoInicial(p1, p2, dificuldadeSelecionada);
+      estadoAtual = ModoTresMontes.criarEstadoInicial(p1, p2);
       document.getElementById('mode-badge').textContent = 'Três Montes (Teto 4)';
 
     } else {
       var dinN = parseInt(document.getElementById('din-n').value, 10);
       var dinM = parseInt(document.getElementById('din-m').value, 10);
 
-      if (isNaN(dinN) || isNaN(dinM) || dinN < 50 || dinM < 3 || dinM >= dinN) {
-        erroEl.textContent = 'O modo dinâmico exige no mínimo 50 peças na mesa e máximo de pelo menos 3.';
+      if (isNaN(dinN) || isNaN(dinM) || dinN < 50 || dinN > 120 || dinM < 3 || dinM >= dinN) {
+        erroEl.textContent = 'O modo dinâmico exige entre 50 e 120 peças na mesa e máximo de pelo menos 3.';
         erroEl.style.display = 'block';
         return;
       }
-      estadoAtual = ModoDinamico.criarEstadoInicial(dinN, dinM, dificuldadeSelecionada);
+      estadoAtual = ModoDinamico.criarEstadoInicial(dinN, dinM);
       document.getElementById('mode-badge').textContent = 'Dinâmico (Máx ' + dinM + ')';
     }
 
@@ -253,14 +271,13 @@
           for (var k = 1; k <= Math.min(teto, estadoAtual.pilhas[i]); k++) {
             var teste = estadoAtual.pilhas.slice();
             teste[i] -= k;
-            var vivas = teste.filter(function (v) { return v > 0; });
-            if (vivas.length >= 2 && (vivas[0] === vivas[1] || (vivas.length === 3 && (vivas[1] === vivas[2] || vivas[0] === vivas[2])))) {
+            if (ModoTresMontes.verificarGatilhoImpulso(teste)) {
               achouCombo = true;
             }
           }
         }
         if (achouCombo) {
-          dica = 'Radar Tático: existe uma jogada nesta rodada que iguala duas pilhas e destrava o Golpe Carregado (8 peças)!';
+          dica = 'Radar Tático: há uma jogada nesta rodada que alinha as 3 pilhas (trinca ou sequência) e destrava o Golpe Carregado (8 peças)!';
         }
       }
 
@@ -295,6 +312,13 @@
   }
 
   function atualizarInterface() {
+    var telaJogo = document.getElementById('screen-game');
+    if (turnoBloqueado && !estadoAtual.encerrado) {
+      telaJogo.classList.add('pc-turn');
+    } else {
+      telaJogo.classList.remove('pc-turn');
+    }
+
     document.getElementById('score-indicator').textContent =
       'Vocês ' + estadoAtual.scoreUsuario + ' pts × ' + estadoAtual.scorePC + ' pts PC';
 
@@ -303,9 +327,13 @@
       banner.textContent = 'Mutação Ativa: ' + ModoDinamico.descreverSubRegra(estadoAtual.subRegraAtiva);
       banner.classList.remove('hidden');
     } else if (estadoAtual.modo === 'tres-montes') {
-      document.getElementById('mode-badge').textContent = 'Três Montes (Teto ' + (estadoAtual.impulsoUsuario ? 8 : 4) + ')';
+      var tetoAtualUser = ModoTresMontes.obterLimiteDeRetirada(estadoAtual, false);
+      document.getElementById('mode-badge').textContent = 'Três Montes (Teto ' + tetoAtualUser + ')';
       if (estadoAtual.impulsoUsuario) {
-        banner.textContent = 'Golpe Carregado Ativo! Limite de até 8 peças liberado para vocês neste turno.';
+        banner.textContent = 'Golpe Carregado Ativo (até 8 peças)! Atenção: usar 5+ peças causa Exaustão (teto 2) no próximo turno.';
+        banner.classList.remove('hidden');
+      } else if (estadoAtual.exaustoUsuario) {
+        banner.textContent = 'Exaustão Pós-Combo: seu teto neste turno caiu para 2 peças.';
         banner.classList.remove('hidden');
       } else {
         banner.classList.add('hidden');
@@ -451,8 +479,12 @@
     }
 
     var resumo;
+    var jogadaBrilhante = false;
+    var sofreuPenalidade = false;
+
     if (estadoAtual.modo === 'classico') {
       resumo = ModoClassico.aplicarJogada(estadoAtual, retirada, false);
+      if (estadoAtual.pecas % (estadoAtual.maxRetirada + 1) === 0) jogadaBrilhante = true;
       atualizarComentario('Vocês tiraram ' + retirada + ' (' + formatarPontos(resumo.pontos) + '). Agora é a minha vez.', 'normal');
 
     } else if (estadoAtual.modo === 'tres-montes') {
@@ -461,16 +493,26 @@
       if (estadoAtual.impulsoUsuario && retirada > 4) historicoPartida.combosUsuario++;
 
       resumo = ModoTresMontes.aplicarJogada(estadoAtual, estadoAtual.pilhaSelecionada, retirada, false);
-      if (resumo.penalidade) historicoPartida.penalidadesUsuario++;
+      if (resumo.penalidade) {
+        historicoPartida.penalidadesUsuario++;
+        sofreuPenalidade = true;
+      }
+      if (resumo.gerouNovoImpulso || retirada >= 5) jogadaBrilhante = true;
 
       var msg = 'Vocês tiraram ' + retirada + ' da ' + pilhaUsada + ' (' + formatarPontos(resumo.pontos) + ').';
+      if (resumo.bonusVirada) msg += ' Bônus de virada (+60 pts)!';
       if (resumo.penalidade) msg += ' Penalidade de 120 pts por zerar pilha cedo!';
-      if (resumo.gerouNovoImpulso) msg += ' Equilibraram a mesa e ganharam Impulso (até 8 peças) para a próxima!';
-      atualizarComentario(msg, resumo.gerouNovoImpulso ? 'user-highlight' : 'normal');
+      if (resumo.gerouExaustao) msg += ' Golpe pesado destravou todas as pilhas do PC e gerou Exaustão (teto 2) para vocês na próxima!';
+      if (resumo.gerouNovoImpulso) msg += ' Alinharam as 3 pilhas e ganharam Impulso (até 8 peças)!';
+      atualizarComentario(msg, (resumo.gerouNovoImpulso || resumo.bonusVirada) ? 'user-highlight' : 'normal');
 
     } else {
       resumo = ModoDinamico.aplicarJogada(estadoAtual, retirada, false);
-      if (resumo.caiuNaDourada) historicoPartida.douradasUsuario++;
+      if (resumo.caiuNaDourada) {
+        historicoPartida.douradasUsuario++;
+        jogadaBrilhante = true;
+      }
+      if (resumo.ativouMutacao) jogadaBrilhante = true;
 
       var texto = 'Vocês tiraram ' + retirada + ' (' + formatarPontos(resumo.pontos) + ').';
       if (resumo.caiuNaDourada) texto += ' Casa Dourada (+120 pts)!';
@@ -478,11 +520,13 @@
       atualizarComentario(texto, (resumo.caiuNaDourada || resumo.ativouMutacao) ? 'user-highlight' : 'normal');
     }
 
+    // Recalibra a dificuldade do PC com base no que acabou de acontecer
+    calibrarDificuldadeAdaptativa(jogadaBrilhante, sofreuPenalidade);
+
     if (estadoAtual.encerrado) {
       historicoPartida.ultimaPecaUsuario = true;
       atualizarInterface();
-      // +1s: 5.5s para ver a mesa zerada antes da tela de resultado
-      setTimeout(exibirTelaResultado, 5500);
+      timerTurno = setTimeout(exibirTelaResultado, 5500);
       return;
     }
 
@@ -490,17 +534,17 @@
     agendarTurnoComputador();
   }
 
-  // +1s em cada etapa: 3.5s para ler a própria jogada + 4.5s lendo a provocação do PC
   function agendarTurnoComputador() {
-    setTimeout(function () {
-      if (estadoAtual.encerrado) return;
+    limparTimerPendente();
+    timerTurno = setTimeout(function () {
+      if (!estadoAtual || estadoAtual.encerrado) return;
       mostrarPensamentoPC(true);
-      setTimeout(executarTurnoComputador, 4500);
+      timerTurno = setTimeout(executarTurnoComputador, 4500);
     }, 3500);
   }
 
   function executarTurnoComputador() {
-    if (estadoAtual.encerrado) return;
+    if (!estadoAtual || estadoAtual.encerrado) return;
     mostrarPensamentoPC(false);
 
     if (estadoAtual.modo === 'classico') {
@@ -517,7 +561,8 @@
       if (resTM.penalidade) historicoPartida.penalidadesPC++;
 
       var aviso = 'Tirei ' + jogada.retirada + ' da ' + nomes[jogada.pilha] + ' (' + formatarPontos(resTM.pontos) + ').';
-      if (resTM.gerouNovoImpulso) aviso += ' Destravei meu Golpe Carregado para o próximo turno!';
+      if (resTM.gerouExaustao) aviso += ' Fiquei exausto (teto 2 na minha próxima) e todas as pilhas de vocês foram destravadas!';
+      if (resTM.gerouNovoImpulso) aviso += ' Alinhei as 3 pilhas e destravei meu Golpe Carregado!';
       atualizarComentario(aviso + ' Sua vez!', 'pc');
 
     } else {
@@ -534,13 +579,12 @@
     atualizarInterface();
 
     if (estadoAtual.encerrado) {
-      setTimeout(exibirTelaResultado, 5500);
+      timerTurno = setTimeout(exibirTelaResultado, 5500);
       return;
     }
 
-    // +1s: 3.5s para ler o comentário azul do PC antes de liberar os botões
-    setTimeout(function () {
-      if (estadoAtual.encerrado) return;
+    timerTurno = setTimeout(function () {
+      if (!estadoAtual || estadoAtual.encerrado) return;
       turnoBloqueado = false;
       atualizarInterface();
     }, 3500);
@@ -563,7 +607,7 @@
         return 'Vocês sofreram ' + historicoPartida.penalidadesUsuario + ' penalidade(s) de −120 pts por zerar uma coluna enquanto as outras ainda tinham mais de 10 peças. Na próxima, espalhem as retiradas pelas três pilhas e deixem para fechá-las apenas no final.';
       }
       if (historicoPartida.combosPC > historicoPartida.combosUsuario) {
-        return 'O computador encaixou ' + historicoPartida.combosPC + ' Golpe(s) Carregado(s) contra ' + historicoPartida.combosUsuario + ' de vocês. Observem o Radar Tático verde acima da mesa: sempre que puderem igualar duas pilhas, façam isso para roubar o teto de 8 peças (640 pts).';
+        return 'O computador encaixou ' + historicoPartida.combosPC + ' Golpe(s) Carregado(s) contra ' + historicoPartida.combosUsuario + ' de vocês. Observem o Radar Tático verde acima da mesa: sempre que puderem alinhar as três pilhas, façam isso para roubar o teto de 8 peças (640 pts).';
       }
       return 'Boa disputa de colunas! Para pressionar mais a IA na próxima, tentem montar pilhas iniciais com diferença pequena (ex: 18 e 20) para forçar o computador a criar uma Pilha C assimétrica.';
     }

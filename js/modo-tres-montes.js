@@ -1,11 +1,9 @@
 // ============================================================================
-// MODO 2: TRÊS MONTES (Maratona Tática com Draft da Pilha C e Golpe Carregado)
+// MODO 2: TRÊS MONTES (Risco/Recompensa + Exaustão + Dificuldade Adaptativa)
 // ============================================================================
 
 const ModoTresMontes = (function () {
 
-  // 1. O Computador analisa as 2 pilhas do usuário e escolhe a Pilha C (sempre >= 16)
-  //    para quebrar simetrias e definir o rumo lógico da partida.
   function escolherPilhaC(p1, p2) {
     var soma = p1 + p2;
     var diferenca = Math.abs(p1 - p2);
@@ -16,7 +14,7 @@ const ModoTresMontes = (function () {
       p3 = Math.max(p1, p2) + 9;
       bussola = 'Rumo Assimétrico: criei uma torre alta para quebrar o equilíbrio.';
     } else if (soma % 2 === 0) {
-      p3 = Math.max(17, Math.floor(soma / 2) + 3);
+      p3 = Math.max(17, Math.floor(soma / 2) + 4);
       if (p3 === p1 || p3 === p2) p3 += 2;
       bussola = 'Rumo em Escada: preparei degraus para disputarmos sequências.';
     } else {
@@ -31,30 +29,32 @@ const ModoTresMontes = (function () {
     return { valor: p3, bussola: bussola };
   }
 
-  // 2. Verifica se a nova configuração das 3 pilhas libera o Golpe Carregado
   function verificarGatilhoImpulso(pilhas) {
     var vivas = pilhas.filter(function (v) { return v > 0; });
-    if (vivas.length < 2) return false;
+    if (vivas.length < 3) return false;
 
-    if (vivas[0] === vivas[1]) return true;
-    if (vivas.length === 3 && (vivas[1] === vivas[2] || vivas[0] === vivas[2])) return true;
-
-    if (vivas.length === 3) {
-      var ordenadas = vivas.slice().sort(function (a, b) { return a - b; });
-      if (ordenadas[1] - ordenadas[0] === 1 && ordenadas[2] - ordenadas[1] === 1) {
-        return true;
-      }
+    if (vivas[0] === vivas[1] && vivas[1] === vivas[2]) {
+      return true;
     }
+
+    var ordenadas = vivas.slice().sort(function (a, b) { return a - b; });
+    if (ordenadas[1] - ordenadas[0] === 1 && ordenadas[2] - ordenadas[1] === 1) {
+      return true;
+    }
+
     return false;
   }
 
-  // 3. Retorna o teto de peças que o jogador da vez pode tirar (4 normal | 8 com Impulso)
   function obterLimiteDeRetirada(estado, ehComputador) {
     var temImpulso = ehComputador ? estado.impulsoPC : estado.impulsoUsuario;
-    return temImpulso ? 8 : 4;
+    if (temImpulso) return 8;
+
+    var estaExausto = ehComputador ? estado.exaustoPC : estado.exaustoUsuario;
+    if (estaExausto) return 2;
+
+    return 4;
   }
 
-  // 4. Verifica se uma pilha está bloqueada pela regra de Fadiga de Coluna
   function pilhaEstaBloqueada(estado, indicePilha, ehComputador) {
     var ultimaPilha = ehComputador ? estado.ultimaPilhaPC : estado.ultimaPilhaUsuario;
     if (ultimaPilha !== indicePilha) return false;
@@ -65,7 +65,7 @@ const ModoTresMontes = (function () {
     return outrasDisponiveis;
   }
 
-  function criarEstadoInicial(p1, p2, dificuldade) {
+  function criarEstadoInicial(p1, p2) {
     var escolhaPC = escolherPilhaC(p1, p2);
     var pilhasIniciais = [p1, p2, escolhaPC.valor];
 
@@ -73,11 +73,13 @@ const ModoTresMontes = (function () {
       modo: 'tres-montes',
       pilhas: pilhasIniciais,
       pilhaSelecionada: 0,
-      dificuldade: dificuldade,
+      nivelAdaptativo: 0.50,
       scoreUsuario: 0,
       scorePC: 0,
       impulsoUsuario: false,
       impulsoPC: false,
+      exaustoUsuario: false,
+      exaustoPC: false,
       ultimaPilhaUsuario: -1,
       ultimaPilhaPC: -1,
       bussola: escolhaPC.bussola,
@@ -91,13 +93,24 @@ const ModoTresMontes = (function () {
     return estado.pilhas[0] + estado.pilhas[1] + estado.pilhas[2];
   }
 
-  function calcularPontosJogada(estado, indicePilha, retirada) {
+  function calcularPontosJogada(estado, indicePilha, retirada, ehComputador) {
     var sobraNaPilha = estado.pilhas[indicePilha] - retirada;
     var outrasPecas = obterTotalPecas(estado) - estado.pilhas[indicePilha];
 
     var pontos = (retirada * retirada) * 10;
     var penalidade = false;
     var bonusFinal = false;
+    var bonusVirada = false;
+
+    if (retirada >= 5) {
+      var estaAtras = ehComputador
+        ? (estado.scorePC < estado.scoreUsuario)
+        : (estado.scoreUsuario < estado.scorePC);
+      if (estaAtras) {
+        pontos += 60;
+        bonusVirada = true;
+      }
+    }
 
     if (sobraNaPilha === 0 && outrasPecas > 10) {
       pontos -= 120;
@@ -112,24 +125,31 @@ const ModoTresMontes = (function () {
     return {
       pontos: pontos,
       penalidade: penalidade,
-      bonusFinal: bonusFinal
+      bonusFinal: bonusFinal,
+      bonusVirada: bonusVirada
     };
   }
 
   function aplicarJogada(estado, indicePilha, retirada, ehComputador) {
-    var calculo = calcularPontosJogada(estado, indicePilha, retirada);
+    var estavaComImpulso = ehComputador ? estado.impulsoPC : estado.impulsoUsuario;
+    var calculo = calcularPontosJogada(estado, indicePilha, retirada, ehComputador);
     estado.pilhas[indicePilha] -= retirada;
 
-    var gerouNovoImpulso = verificarGatilhoImpulso(estado.pilhas);
+    var usouGolpePesado = retirada >= 5;
+    var gerouNovoImpulso = !estavaComImpulso && !usouGolpePesado && verificarGatilhoImpulso(estado.pilhas);
 
     if (ehComputador) {
       estado.scorePC += calculo.pontos;
       estado.ultimaPilhaPC = indicePilha;
       estado.impulsoPC = gerouNovoImpulso;
+      estado.exaustoPC = usouGolpePesado;
+      if (usouGolpePesado) estado.ultimaPilhaUsuario = -1;
     } else {
       estado.scoreUsuario += calculo.pontos;
       estado.ultimaPilhaUsuario = indicePilha;
       estado.impulsoUsuario = gerouNovoImpulso;
+      estado.exaustoUsuario = usouGolpePesado;
+      if (usouGolpePesado) estado.ultimaPilhaPC = -1;
     }
 
     if (estado.pilhas[estado.pilhaSelecionada] === 0 || pilhaEstaBloqueada(estado, estado.pilhaSelecionada, false)) {
@@ -149,12 +169,15 @@ const ModoTresMontes = (function () {
       pontos: calculo.pontos,
       penalidade: calculo.penalidade,
       bonusFinal: calculo.bonusFinal,
-      gerouNovoImpulso: gerouNovoImpulso
+      bonusVirada: calculo.bonusVirada,
+      gerouNovoImpulso: gerouNovoImpulso,
+      gerouExaustao: usouGolpePesado
     };
   }
 
   function escolherJogadaComputador(estado) {
     var teto = obterLimiteDeRetirada(estado, true);
+    var rigor = estado.nivelAdaptativo || 0.50;
     var candidatas = [];
 
     for (var i = 0; i < 3; i++) {
@@ -166,16 +189,20 @@ const ModoTresMontes = (function () {
         var simulacao = estado.pilhas.slice();
         simulacao[i] -= k;
 
-        var calc = calcularPontosJogada(estado, i, k);
+        var calc = calcularPontosJogada(estado, i, k, true);
         var nota = calc.pontos;
 
-        if (estado.dificuldade === 'ia') {
-          if (verificarGatilhoImpulso(simulacao)) nota += 140;
-          var xorResultante = simulacao[0] ^ simulacao[1] ^ simulacao[2];
-          if (xorResultante === 0) nota += 90;
-        } else {
-          nota += Math.random() * 80;
+        // O peso estratégico escala continuamente com o nível adaptativo
+        if (!estado.impulsoPC && k < 5 && verificarGatilhoImpulso(simulacao)) {
+          nota += 170 * rigor;
         }
+        var xorResultante = simulacao[0] ^ simulacao[1] ^ simulacao[2];
+        if (xorResultante === 0) {
+          nota += 95 * rigor;
+        }
+
+        // Ruído inversamente proporcional ao rigor (mantém margem humana)
+        nota += Math.random() * (1 - rigor) * 140;
 
         candidatas.push({ pilha: i, retirada: k, nota: nota });
       }
@@ -189,6 +216,7 @@ const ModoTresMontes = (function () {
     criarEstadoInicial: criarEstadoInicial,
     obterLimiteDeRetirada: obterLimiteDeRetirada,
     pilhaEstaBloqueada: pilhaEstaBloqueada,
+    verificarGatilhoImpulso: verificarGatilhoImpulso,
     aplicarJogada: aplicarJogada,
     escolherJogadaComputador: escolherJogadaComputador
   };
