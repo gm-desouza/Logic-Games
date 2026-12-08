@@ -824,3 +824,21 @@ input[type="number"] {
   border-color: #962f25 !important;
   box-shadow: 0 0 0 2px rgba(201, 74, 61, 0.30);
 }
+/* ============================================================================
+   EFEITO VISUAL DE BLOQUEIO (Opacidade reduzida na mesa na vez da IA)
+   ============================================================================ */
+#screen-game.pc-turn .board-area,
+#screen-game.pc-turn #controls-area,
+#screen-game.pc-turn .forfeit-row {
+  opacity: 0.42;
+  pointer-events: none;
+  filter: grayscale(25%);
+  transition: opacity 0.35s ease, filter 0.35s ease;
+}
+
+/* Mantém os avisos do PC 100% nítidos e destacados no topo */
+#screen-game.pc-turn .pc-thinking-toast,
+#screen-game.pc-turn .commentary-box {
+  opacity: 1;
+  box-shadow: 0 4px 14px rgba(43, 108, 176, 0.18);
+} 

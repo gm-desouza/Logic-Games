@@ -9,7 +9,7 @@
   var timerTurno = null;
   var historicoPartida = {};
 
-  var frasesPensamentoPC = [
+var frasesPensamentoPC = [
     'Meu algoritmo está pensando na melhor forma de irritar vocês...',
     'Calculando a jogada exata para bagunçar os planos do Pai e do Gabriel...',
     'Simulando 4.096 cenários para ver onde vocês vão escorregar...',
@@ -21,7 +21,22 @@
     'Cruzando dados matemáticos para tirar o sono do Pai e do Gabriel...',
     'Um segundo... estou escolhendo o lance mais incômodo possível.',
     'Avaliando se vale a pena jogar na defesa ou preparar um golpe alto...',
-    'Quase lá: encontrei uma linha de raciocínio bem interessante aqui.'
+    'Quase lá: encontrei uma linha de raciocínio bem interessante aqui.',
+    'Rodando equações secretas do IME-USP para virar esse jogo...',
+    'Pai, essa sua última jogada me obrigou a usar o modo turbo do processador...',
+    'Gabriel, estou vendo um buraco na estratégia de vocês. Só um instante...',
+    'Fazendo contas de cabeça... e olha que eu não tenho cabeça!',
+    'Verificando se vale a pena sacrificar pontos agora para dar o bote no final...',
+    'Segurem a ansiedade! O lance perfeito exige precisão cirúrgica...',
+    'Aquecendo os circuitos para dar uma resposta à altura da dupla...',
+    'Hummm... jogada ousada de vocês. Deixe-me recalibrar minha matriz...',
+    'Contando cada peça da mesa para não deixar sobrar nada de graça...',
+    'Consultando meu banco de táticas anti-Pai e anti-Gabriel...',
+    'Espere aí, estou calculando como forçar vocês a caírem numa armadilha...',
+    'Ajustando minha mira matemática para roubar a iniciativa da rodada...',
+    'Analisando o placar... parece que preciso complicar um pouco mais a vida de vocês.',
+    'Procurando a jogada que vai fazer vocês olharem um para o outro sem entender nada...',
+    'Calibrando a régua tática: vou devolver a mesa bem mais difícil agora!'
   ];
 
   var frasesDebocheDesistencia = [
