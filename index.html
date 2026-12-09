@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Laboratório do NIM | Desafio Estratégico</title>
+  <title>Lógica NIM | Laboratório de Estratégia</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
@@ -13,29 +13,29 @@
 
   <!-- TELA 1: BOAS-VINDAS -->
   <div id="screen-intro" class="container">
-    <span class="eyebrow">Edição Especial de Estratégia</span>
-    <h1 class="intro-title">O Desafio do NIM</h1>
+    <span class="eyebrow">Laboratório de Lógica e Estratégia</span>
+    <h1 class="intro-title">Lógica NIM</h1>
     
     <p class="intro-text">
-      Pai e Gabriel, como vocês pegaram rápido o jeito da primeira versão, eu resolvi complicar um pouco as coisas por aqui. Agora temos <strong>três tabuleiros diferentes</strong> e uma regra nova que muda tudo: pegar a última peça não ganha o jogo sozinho. <strong>Cada jogada agora vale pontos!</strong>
+      Pai e Gabriel, como vocês pegaram rápido o jeito da primeira versão, eu resolvi elevar o nível lógico por aqui. Agora temos <strong>três tabuleiros diferentes</strong>, uma IA que se adapta ao ritmo de vocês e uma regra que muda tudo: pegar a última peça não ganha o jogo sozinho. <strong>Cada jogada agora vale pontos!</strong>
     </p>
 
     <div class="rules-box">
       <p><strong>Escolha seu campo de batalha:</strong></p>
-      <p>• <strong>1. Clássico (1 Pilha):</strong> O duelo tradicional, mas com pontuação. Vocês escolhem quantas peças vão para a mesa e qual o limite por rodada.</p>
-      <p>• <strong>2. Três Montes (Maratona Tática):</strong> Vocês escolhem duas pilhas (mínimo 16 peças) e eu escolho a terceira para quebrar a lógica de vocês. Existe um teto de peças por turno e é preciso criar combinações na mesa para destravar jogadas gigantes.</p>
-      <p>• <strong>3. Tabuleiro Dinâmico (50+ Peças):</strong> Uma mesa longa com casas douradas escondidas e armadilhas que mudam as regras no meio da partida.</p>
+      <p>• <strong>1. Clássico (1 Pilha):</strong> O duelo lógico tradicional, mas com pontuação. Vocês escolhem quantas peças vão para a mesa e qual o limite por rodada.</p>
+      <p>• <strong>2. Três Montes (Maratona Tática):</strong> Vocês escolhem duas pilhas (mínimo 16 peças) e eu escolho a terceira para quebrar a simetria. Alinhe as três colunas para destravar golpes pesados, mas cuidado com a exaustão pós-combo!</p>
+      <p>• <strong>3. Tabuleiro Dinâmico (50+ Peças):</strong> Uma mesa longa com casas douradas escondidas e armadilhas que alteram as regras da rodada seguinte.</p>
     </div>
 
     <p class="highlight-quote">
-      "Quero ver se vocês conseguem quebrar a matemática desses novos tabuleiros."
+      "Quero ver se a lógica de vocês consegue superar um algoritmo que aprende durante a partida."
     </p>
 
     <button type="button" id="btn-to-setup" class="btn">Escolher o tabuleiro</button>
-    <button type="button" id="btn-open-manual-intro" class="btn btn-secondary">Ler o Manual de Estratégia (Como vencer a IA)</button>
+    <button type="button" id="btn-open-manual-intro" class="btn btn-secondary">Ler o Manual de Lógica e Estratégia</button>
   </div>
 
-<!-- TELA 2: CONFIGURAÇÃO DA PARTIDA -->
+  <!-- TELA 2: CONFIGURAÇÃO DA PARTIDA -->
   <div id="screen-setup" class="container hidden">
     <div class="section-header">
       <span class="eyebrow">Preparação</span>
@@ -59,7 +59,7 @@
           <span>50+ peças e armadilhas</span>
         </button>
       </div>
-      <p class="field-hint">Dificuldade <strong>Moderada Adaptativa</strong>: o algoritmo ajusta o próprio raciocínio conforme o desempenho do Pai e do Gabriel na partida.</p>
+      <p class="field-hint">Dificuldade <strong>Moderada Adaptativa</strong>: o algoritmo calibra o próprio raciocínio em tempo real conforme o desempenho do Pai e do Gabriel.</p>
     </div>
 
     <!-- Opções do Modo Clássico -->
@@ -112,7 +112,7 @@
     <p id="setup-error" class="error-msg"></p>
 
     <button type="button" id="btn-start-match" class="btn">Começar a partida</button>
-    <button type="button" id="btn-open-manual-setup" class="btn btn-secondary">Ler o Manual de Estratégia</button>
+    <button type="button" id="btn-open-manual-setup" class="btn btn-secondary">Ler o Manual de Lógica e Estratégia</button>
   </div>
 
   <!-- TELA 3: MESA DE JOGO -->
@@ -176,7 +176,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <span class="eyebrow">Guia do Jogador</span>
+          <span class="eyebrow">Guia de Lógica</span>
           <h2>A Receita para Vencer a IA</h2>
         </div>
         <button type="button" id="btn-close-manual-top" class="close-btn">Fechar</button>
@@ -184,12 +184,12 @@
 
       <div class="modal-body">
         <p>
-          Pai e Gabriel, neste jogo a vitória não vai para quem simplesmente pega a última peça da mesa. O campeão é quem termina com <strong>mais pontos no placar</strong>.
+          Pai e Gabriel, no <strong>Lógica NIM</strong> a vitória não vai para quem simplesmente pega a última peça da mesa. O campeão é quem termina com <strong>mais pontos no placar</strong>, superando um algoritmo que se adapta ao nível de vocês a cada lance.
         </p>
 
         <h3>Parte 1: O que vale para todos os 3 modos</h3>
         <p>
-          A regra de pontuação por jogada é exatamente a mesma nos três tabuleiros. Quanto mais peças vocês tiram de uma única vez, maior é o salto na pontuação (fórmula: <strong>Peças × Peças × 10</strong>):
+          A regra de pontuação por jogada é a mesma nos três tabuleiros. Quanto mais peças vocês tiram de uma única vez, maior é o salto na pontuação (fórmula: <strong>Peças × Peças × 10</strong>):
         </p>
         <p>
           • <strong>Tirar 1 peça:</strong> 10 pontos (jogada defensiva para controlar o ritmo)<br />
@@ -205,45 +205,46 @@
           Além disso, em todos os modos vocês ganham um <strong>bônus extra por encerrar a partida</strong> (pegar a última peça da mesa): <strong>+100 pontos</strong> no Modo Clássico e <strong>+250 pontos</strong> nos modos Três Montes e Dinâmico.
         </p>
         <p>
-          <strong>Dica de preparação:</strong> Se combos mais altos de peças tiradas rendem muito mais pontos, talvez vocês devam levar isso em consideração logo no início, na hora de decidir quantas peças colocar na mesa e qual será o limite máximo por rodada!
+          <strong>Inteligência Adaptativa:</strong> Conforme vocês acertam jogadas estratégicas ou abrem vantagem no placar, o computador aumenta gradualmente o rigor matemático dele. Se vocês sofrerem penalidades ou ficarem atrás, ele reduz o ritmo para manter o duelo equilibrado.
         </p>
 
         <h3>Parte 2: Regras e Estratégias de Cada Tabuleiro</h3>
 
         <p><strong>1. Modo Clássico (1 Pilha)</strong></p>
         <p>
-          • <strong>Como funciona:</strong> É o duelo direto em uma única pilha, onde vocês definem o total de peças e o limite máximo por rodada antes de começar.<br />
+          • <strong>Como funciona:</strong> É o duelo direto em uma única pilha, onde vocês definem o total de peças (até 120) e o limite máximo por rodada antes de começar.<br />
           • <strong>Como vencer:</strong> Somem o limite máximo por jogada com 1 para descobrir o <strong>número mágico</strong> (se o máximo for 3, o número mágico é <strong>4</strong>). Nunca montem uma mesa com um múltiplo exato desse número (como 16 peças com limite 3). Escolham 17, 18 ou 19, deixem sempre múltiplos de 4 para o computador e garantam os golpes mais altos junto com o bônus final de +100 pontos.
         </p>
 
         <p><strong>2. Modo Três Montes (Maratona Tática)</strong></p>
         <p>
-          • <strong>Como funciona:</strong> Vocês escolhem o tamanho de duas pilhas (A e B, com mínimo de 16 peças cada) e o computador escolhe a terceira (Pilha C) para quebrar a simetria e definir o estilo da partida. No turno normal o teto é de <strong>4 peças</strong> (160 pontos) e <strong>não se pode atacar a mesma pilha duas vezes seguidas</strong> (ela fica bloqueada com borda tracejada vermelha por um turno).<br />
-          • <strong>Como liberar o Golpe Carregado (até 8 peças / 640 pontos):</strong> Se a jogada de vocês deixar <strong>duas pilhas com exatamente o mesmo número de peças</strong> ou colocar as três em <strong>sequência perfeita</strong> (por exemplo: 10, 11 e 12), vocês ganham uma <strong>Ficha de Impulso</strong> para o próximo turno.<br />
-          • <strong>Quando segurar ou arriscar aqui:</strong> Segurem (tirem 1 ou 2 peças) se o computador estiver com o Golpe Carregado ativo ou se puderem forçar uma armadilha para ele. Arrisquem tudo sempre que destravarem o teto de 8 peças: um único golpe de 7 ou 8 peças (490 a 640 pontos) vale mais do que dezenas de jogadas curtas.<br />
-          • <strong>Cuidado com a penalidade:</strong> Se zerarem uma pilha enquanto ainda restarem mais de 10 peças somadas nas outras duas colunas, vocês <strong>perdem 120 pontos</strong>.
+          • <strong>Como funciona:</strong> Vocês escolhem o tamanho de duas pilhas (A e B, entre 16 e 45 peças) e o computador escolhe a terceira (Pilha C) para quebrar a simetria. No turno normal o teto é de <strong>4 peças</strong> (160 pontos) e <strong>não se pode atacar a mesma pilha duas vezes seguidas</strong> (ela fica bloqueada por um turno).<br />
+          • <strong>Como liberar o Golpe Carregado (até 8 peças / 640 pontos):</strong> É preciso alinhar as <strong>três pilhas ativas</strong> deixando todas com <strong>valores exatamente iguais</strong> (ex: 12, 12 e 12) ou em <strong>sequência perfeita</strong> (ex: 10, 11 e 12). Isso libera o teto de 8 peças para o seu próximo turno (não é permitido engatar dois combos seguidos no mesmo turno).<br />
+          • <strong>Risco e Recompensa (Exaustão e Abertura de Guarda):</strong> Sempre que alguém desfere um golpe pesado (5 a 8 peças), sofre <strong>Exaustão Pós-Combo</strong> — no próximo turno próprio, o teto cai para <strong>apenas 2 peças</strong>, e todas as colunas do adversário são destravadas imediatamente para o contra-ataque.<br />
+          • <strong>Efeito Elástico (+60 pts):</strong> Quem estiver <strong>atrás no placar</strong> e encaixar um golpe pesado (5 a 8 peças) ganha um bônus extra de <strong>+60 pontos de virada</strong>.<br />
+          • <strong>Cuidado com a penalidade:</strong> Zerar uma pilha enquanto ainda restarem mais de 10 peças somadas nas outras duas colunas aplica uma multa de <strong>−120 pontos</strong>.
         </p>
 
-        <p><strong>3. Modo Dinâmico (50+ Peças e Armadilhas)</strong></p>
+        <p><strong>3. Modo Dinâmico (50 a 120 Peças e Armadilhas)</strong></p>
         <p>
-          • <strong>Como identificar as casas especiais no tabuleiro:</strong> Olhem para as peças desenhadas na tela. A maioria é laranja/âmbar, mas existem peças pintadas de <strong>amarelo dourado (Casas Douradas)</strong> e peças pintadas de <strong>vermelho (Casas de Mutação)</strong>. Cada peça representa a posição da contagem regressiva da mesa.<br />
-          • <strong>O que elas fazem:</strong> Parar exatamente em uma <strong>Casa Dourada (amarela)</strong> dá <strong>+120 pontos extras</strong> na hora. Parar em uma <strong>Casa de Mutação (vermelha)</strong> ativa uma regra temporária no topo da tela (como proibir repetir a última jogada ou exigir sobra par).<br />
-          • <strong>Quando segurar ou arriscar aqui:</strong> Contem quantas peças faltam até a próxima bolinha amarela. Se estiver perto, segurem (tirem 1 ou 2 peças) para cravar a parada em cima dela e não deixar o bônus de bandeja para o computador. Usem as mutações vermelhas para travar as jogadas altas do computador na rodada seguinte.
+          • <strong>Como identificar as casas especiais:</strong> Na fila de peças, as bolinhas amarelas são <strong>Casas Douradas</strong> e as vermelhas são <strong>Casas de Mutação</strong>.<br />
+          • <strong>O que elas fazem:</strong> Parar exatamente em uma <strong>Casa Dourada (amarela)</strong> dá <strong>+120 pontos extras</strong> na hora. Parar em uma <strong>Casa de Mutação (vermelha)</strong> ativa uma regra temporária de 1 turno no topo da tela: proibir repetir a quantidade anterior, exigir sobra par, reduzir o teto temporariamente ou permitir apenas retiradas ímpares.<br />
+          • <strong>Estratégia:</strong> Contem as bolinhas até a próxima Casa Dourada para cravar a parada em cima dela e usem as Mutações Vermelhas para limitar as opções altas do computador na rodada seguinte.
         </p>
 
         <h3>Parte 3: Resumão da Vitória (Os 6 Pontos de Manipulação)</h3>
         <p>
-          1. <strong>A montagem da mesa antes do jogo começar:</strong> No Clássico, fujam dos múltiplos de m+1. Nos Três Montes, lembrem-se de que as duas pilhas escolhidas definem como a IA vai montar a terceira pilha e qual será o estilo lógico do duelo.<br />
-          2. <strong>O tamanho de cada retirada:</strong> Não joguem apenas no automático tirando 1 peça. Calculem o salto quadrático (Peças × Peças × 10) e busquem criar oportunidades para retirar 4, 6 ou 8 peças de uma vez.<br />
-          3. <strong>O destravamento de combos (Três Montes):</strong> Manipulem as colunas para igualar duas pilhas ou formar uma sequência e ganhar o Golpe Carregado de até 8 peças.<br />
-          4. <strong>O controle das casas especiais (Dinâmico):</strong> Mirem nas bolinhas amarelas para somar +120 pontos e usem as mutações vermelhas para restringir as jogadas do computador.<br />
-          5. <strong>Forçar a IA a ser penalizada:</strong> Nos Três Montes, conduzam o jogo para que as pilhas fiquem baixas de forma desigual, tentando obrigar o computador a zerar uma pilha antes da hora e perder 120 pontos.<br />
-          6. <strong>Garantir a última peça:</strong> Administrem a reta final para serem vocês quem limpa a mesa, fechando o placar com o bônus extra de +100 ou +250 pontos.
+          1. <strong>A montagem da mesa antes do jogo começar:</strong> No Clássico, fujam dos múltiplos de m+1. Nos Três Montes, lembrem-se de que as duas pilhas escolhidas definem como a IA vai montar a terceira pilha.<br />
+          2. <strong>O tamanho de cada retirada:</strong> Calculem o salto quadrático (Peças × Peças × 10) e busquem criar oportunidades para retirar 4, 6 ou 8 peças de uma vez.<br />
+          3. <strong>O destravamento de combos (Três Montes):</strong> Manipulem as colunas para formar uma trinca igual ou sequência nas 3 pilhas e preparem-se para a exaustão de teto 2 na rodada seguinte.<br />
+          4. <strong>O controle das casas especiais (Dinâmico):</strong> Mirem nas bolinhas amarelas (+120 pts) e usem as mutações vermelhas para travar o computador.<br />
+          5. <strong>Forçar a IA a ser penalizada:</strong> Nos Três Montes, conduzam o jogo para tentar obrigar o computador a zerar uma pilha antes da hora (−120 pts).<br />
+          6. <strong>Garantir a última peça:</strong> Administrem a reta final para limpar a mesa e fechar com o bônus extra de +100 ou +250 pontos.
         </p>
 
         <h3>Créditos e Inspiração</h3>
         <p>
-          Este projeto é uma adaptação lúdica e estratégica do clássico <strong>Jogo do NIM</strong>, inspirado nos materiais didáticos e desafios de lógica e programação desenvolvidos pelo <strong>IME-USP (Instituto de Matemática e Estatística da Universidade de São Paulo)</strong>.
+          O <strong>Lógica NIM</strong> é uma adaptação lúdica e estratégica do clássico <strong>Jogo do NIM</strong>, inspirado nos materiais didáticos e desafios de lógica e programação desenvolvidos pelo <strong>IME-USP (Instituto de Matemática e Estatística da Universidade de São Paulo)</strong>.
         </p>
       </div>
 
