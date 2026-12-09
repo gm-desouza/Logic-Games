@@ -1,5 +1,5 @@
 // ============================================================================
-// CONTROLADOR DA INTERFACE (Dificuldade Moderada Adaptativa + Tema Azul IA)
+// CONTROLADOR DA INTERFACE (Personalidades da IA + Anti-Repetição + Tema Azul)
 // ============================================================================
 
 (function () {
@@ -9,7 +9,59 @@
   var timerTurno = null;
   var historicoPartida = {};
 
-var frasesPensamentoPC = [
+  // Definição das 3 Personalidades da IA com falas cômicas de abertura e pensamento
+  var PERSONALIDADES = {
+    calculista: {
+      id: 'calculista',
+      nome: 'O Calculista',
+      classeCSS: 'ai-calculista',
+      aberturas: [
+        'Modo O Calculista ativado! Hoje não tem chute nem sorte, Pai e Gabriel — é pura matemática fria e planilha na cabeça!',
+        'Assumi a personalidade O Calculista! Já fiz a conta até a última peça antes mesmo de vocês piscarem.',
+        'Hoje vocês encaram O Calculista! Preparem a calculadora, porque eu não vou deixar sobrar nem um múltiplo fora do lugar.'
+      ],
+      pensamentos: [
+        'O Calculista: conferindo os múltiplos exatos para trancar a saída de vocês...',
+        'O Calculista: rodando 8.192 equações para garantir a última peça...',
+        'O Calculista: calma, Pai, estou apenas ajustando a precisão decimal do meu próximo lance...',
+        'O Calculista: Gabriel, a probabilidade de vocês escaparem dessa conta é de 3,14%...'
+      ]
+    },
+    cacador: {
+      id: 'cacador',
+      nome: 'O Caçador de Combos',
+      classeCSS: 'ai-cacador',
+      aberturas: [
+        'Modo O Caçador de Combos na área! Esqueçam jogadinha de 1 peça — hoje eu vim para arrancar pilhas inteiras e estourar o placar!',
+        'Personalidade O Caçador de Combos ligada! Se piscarem, eu levo todas as Casas Douradas e combos máximos da mesa!',
+        'Hoje estou no modo O Caçador de Combos! Quero ver quem tem coragem de disputar pontuação pesada comigo!'
+      ],
+      pensamentos: [
+        'O Caçador: farejando o maior combo possível nesta rodada...',
+        'O Caçador: mirando na pontuação máxima para abrir vantagem no placar!',
+        'O Caçador: calculando o salto perfeito para cravar uma Casa Dourada...',
+        'O Caçador: preparando um golpe alto que vai fazer barulho na mesa...'
+      ]
+    },
+    sabotador: {
+      id: 'sabotador',
+      nome: 'O Sabotador',
+      classeCSS: 'ai-sabotador',
+      aberturas: [
+        'Modo O Sabotador ativado! Meu objetivo hoje não é só ganhar — é bagunçar a cabeça de vocês com armadilhas e mutações!',
+        'Assumi a personalidade O Sabotador! Adoro quando vocês montam um plano perfeito... bem antes de eu estragar tudo!',
+        'Hoje vocês enfrentam O Sabotador! Preparem-se para regras viradas do avesso e iscas perigosas.'
+      ],
+      pensamentos: [
+        'O Sabotador: escolhendo qual armadilha vai deixar o Pai e o Gabriel mais confusos...',
+        'O Sabotador: procurando um jeito de travar a coluna favorita de vocês...',
+        'O Sabotador: ajustando uma pequena sabotagem matemática no tabuleiro...',
+        'O Sabotador: preparando uma mutação surpresa para a próxima rodada de vocês...'
+      ]
+    }
+  };
+
+  var frasesPensamentoGerais = [
     'Meu algoritmo está pensando na melhor forma de irritar vocês...',
     'Calculando a jogada exata para bagunçar os planos do Pai e do Gabriel...',
     'Simulando 4.096 cenários para ver onde vocês vão escorregar...',
@@ -20,23 +72,11 @@ var frasesPensamentoPC = [
     'Deixe-me conferir se consigo roubar o ritmo dessa mesa agora...',
     'Cruzando dados matemáticos para tirar o sono do Pai e do Gabriel...',
     'Um segundo... estou escolhendo o lance mais incômodo possível.',
-    'Avaliando se vale a pena jogar na defesa ou preparar um golpe alto...',
-    'Quase lá: encontrei uma linha de raciocínio bem interessante aqui.',
     'Rodando equações secretas do IME-USP para virar esse jogo...',
     'Pai, essa sua última jogada me obrigou a usar o modo turbo do processador...',
     'Gabriel, estou vendo um buraco na estratégia de vocês. Só um instante...',
     'Fazendo contas de cabeça... e olha que eu não tenho cabeça!',
-    'Verificando se vale a pena sacrificar pontos agora para dar o bote no final...',
-    'Segurem a ansiedade! O lance perfeito exige precisão cirúrgica...',
-    'Aquecendo os circuitos para dar uma resposta à altura da dupla...',
-    'Hummm... jogada ousada de vocês. Deixe-me recalibrar minha matriz...',
-    'Contando cada peça da mesa para não deixar sobrar nada de graça...',
-    'Consultando meu banco de táticas anti-Pai e anti-Gabriel...',
-    'Espere aí, estou calculando como forçar vocês a caírem numa armadilha...',
-    'Ajustando minha mira matemática para roubar a iniciativa da rodada...',
-    'Analisando o placar... parece que preciso complicar um pouco mais a vida de vocês.',
-    'Procurando a jogada que vai fazer vocês olharem um para o outro sem entender nada...',
-    'Calibrando a régua tática: vou devolver a mesa bem mais difícil agora!'
+    'Consultando meu banco de táticas anti-Pai e anti-Gabriel...'
   ];
 
   var frasesDebocheDesistencia = [
@@ -56,6 +96,25 @@ var frasesPensamentoPC = [
     game: document.getElementById('screen-game'),
     result: document.getElementById('screen-result')
   };
+
+  // Garante que nunca repete a mesma personalidade da partida anterior
+  function sortearPersonalidadeSemRepetir() {
+    var chaves = Object.keys(PERSONALIDADES);
+    var ultima = null;
+    try {
+      ultima = localStorage.getItem('logicaNim_ultimaPersonalidade');
+    } catch (e) {}
+
+    var disponiveis = chaves.filter(function (k) { return k !== ultima; });
+    if (disponiveis.length === 0) disponiveis = chaves;
+
+    var escolhida = disponiveis[Math.floor(Math.random() * disponiveis.length)];
+    try {
+      localStorage.setItem('logicaNim_ultimaPersonalidade', escolhida);
+    } catch (e) {}
+
+    return PERSONALIDADES[escolhida];
+  }
 
   function limparTimerPendente() {
     if (timerTurno) {
@@ -89,8 +148,10 @@ var frasesPensamentoPC = [
       toast.classList.add('hidden');
       return;
     }
-    var indice = Math.floor(Math.random() * frasesPensamentoPC.length);
-    toast.textContent = frasesPensamentoPC[indice];
+    var pers = PERSONALIDADES[estadoAtual.personalidadeIA] || PERSONALIDADES.calculista;
+    var pool = pers.pensamentos.concat(frasesPensamentoGerais);
+    var indice = Math.floor(Math.random() * pool.length);
+    toast.textContent = pool[indice];
     toast.classList.remove('hidden');
   }
 
@@ -112,7 +173,6 @@ var frasesPensamentoPC = [
     };
   }
 
-  // Motor de Adaptação: ajusta o rigor da IA (0.25 a 0.88) conforme o desempenho de vocês
   function calibrarDificuldadeAdaptativa(jogadaBrilhante, sofreuPenalidade) {
     var nivel = estadoAtual.nivelAdaptativo || 0.50;
 
@@ -126,7 +186,6 @@ var frasesPensamentoPC = [
       nivel -= 0.08;
     }
 
-    // Mantém sempre dentro da faixa moderada justa (piso 0.25, teto 0.88)
     estadoAtual.nivelAdaptativo = Math.max(0.25, Math.min(0.88, nivel));
   }
 
@@ -202,6 +261,8 @@ var frasesPensamentoPC = [
     erroEl.style.display = 'none';
     reiniciarHistorico();
 
+    var personalidadeSorteada = sortearPersonalidadeSemRepetir();
+
     if (modoSelecionado === 'classico') {
       var n = parseInt(document.getElementById('cls-n').value, 10);
       var m = parseInt(document.getElementById('cls-m').value, 10);
@@ -213,7 +274,6 @@ var frasesPensamentoPC = [
       }
       estadoAtual = ModoClassico.criarEstadoInicial(n, m);
       if (n % (m + 1) === 0) historicoPartida.mesaInicialClassicoRuim = true;
-      document.getElementById('mode-badge').textContent = 'Clássico (Máx ' + m + ')';
 
     } else if (modoSelecionado === 'tres-montes') {
       var p1 = parseInt(document.getElementById('tm-p1').value, 10);
@@ -230,7 +290,6 @@ var frasesPensamentoPC = [
         return;
       }
       estadoAtual = ModoTresMontes.criarEstadoInicial(p1, p2);
-      document.getElementById('mode-badge').textContent = 'Três Montes (Teto 4)';
 
     } else {
       var dinN = parseInt(document.getElementById('din-n').value, 10);
@@ -242,27 +301,35 @@ var frasesPensamentoPC = [
         return;
       }
       estadoAtual = ModoDinamico.criarEstadoInicial(dinN, dinM);
-      document.getElementById('mode-badge').textContent = 'Dinâmico (Máx ' + dinM + ')';
     }
+
+    estadoAtual.personalidadeIA = personalidadeSorteada.id;
+
+    // Aplica a classe visual da personalidade na tela do jogo
+    var telaJogo = document.getElementById('screen-game');
+    telaJogo.classList.remove('ai-calculista', 'ai-cacador', 'ai-sabotador');
+    telaJogo.classList.add(personalidadeSorteada.classeCSS);
 
     turnoBloqueado = false;
     mostrarPensamentoPC(false);
     mostrarTela('game');
     atualizarInterface();
 
+    var falaAberturaPers = personalidadeSorteada.aberturas[Math.floor(Math.random() * personalidadeSorteada.aberturas.length)];
+
     if (estadoAtual.computadorComeca) {
       turnoBloqueado = true;
       var msgAbertura = (modoSelecionado === 'tres-montes')
-        ? 'Escolhi ' + estadoAtual.pilhaCEscolhida + ' peças para a Pilha C (' + estadoAtual.bussola + ') e eu abro o jogo.'
-        : 'Eu abro a partida desta vez, Pai e Gabriel. Observem minha primeira jogada.';
+        ? falaAberturaPers + ' Escolhi ' + estadoAtual.pilhaCEscolhida + ' peças para a Pilha C e eu começo!'
+        : falaAberturaPers + ' Eu abro a partida desta vez!';
       atualizarComentario(msgAbertura, 'pc');
       atualizarInterface();
       agendarTurnoComputador();
     } else {
       var msgSuaVez = (modoSelecionado === 'tres-montes')
-        ? 'Escolhi ' + estadoAtual.pilhaCEscolhida + ' peças para a Pilha C. ' + estadoAtual.bussola + ' Sua vez, Pai e Gabriel!'
-        : 'Vocês começam, Pai e Gabriel. Escolham a primeira jogada.';
-      atualizarComentario(msgSuaVez, modoSelecionado === 'tres-montes' ? 'pc' : 'normal');
+        ? falaAberturaPers + ' Escolhi ' + estadoAtual.pilhaCEscolhida + ' peças para a Pilha C. Sua vez, Pai e Gabriel!'
+        : falaAberturaPers + ' Podem fazer a primeira jogada, Pai e Gabriel!';
+      atualizarComentario(msgSuaVez, 'pc');
     }
   }
 
@@ -334,16 +401,26 @@ var frasesPensamentoPC = [
       telaJogo.classList.remove('pc-turn');
     }
 
+    var pers = PERSONALIDADES[estadoAtual.personalidadeIA] || PERSONALIDADES.calculista;
+
     document.getElementById('score-indicator').textContent =
       'Vocês ' + estadoAtual.scoreUsuario + ' pts × ' + estadoAtual.scorePC + ' pts PC';
 
     var banner = document.getElementById('rule-banner');
-    if (estadoAtual.modo === 'dinamico' && estadoAtual.subRegraAtiva) {
-      banner.textContent = 'Mutação Ativa: ' + ModoDinamico.descreverSubRegra(estadoAtual.subRegraAtiva);
-      banner.classList.remove('hidden');
+    if (estadoAtual.modo === 'classico') {
+      document.getElementById('mode-badge').textContent = 'Clássico • ' + pers.nome;
+      banner.classList.add('hidden');
+    } else if (estadoAtual.modo === 'dinamico') {
+      document.getElementById('mode-badge').textContent = 'Dinâmico • ' + pers.nome;
+      if (estadoAtual.subRegraAtiva) {
+        banner.textContent = 'Mutação Ativa: ' + ModoDinamico.descreverSubRegra(estadoAtual.subRegraAtiva);
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
     } else if (estadoAtual.modo === 'tres-montes') {
       var tetoAtualUser = ModoTresMontes.obterLimiteDeRetirada(estadoAtual, false);
-      document.getElementById('mode-badge').textContent = 'Três Montes (Teto ' + tetoAtualUser + ')';
+      document.getElementById('mode-badge').textContent = 'Três Montes (Teto ' + tetoAtualUser + ') • ' + pers.nome;
       if (estadoAtual.impulsoUsuario) {
         banner.textContent = 'Golpe Carregado Ativo (até 8 peças)! Atenção: usar 5+ peças causa Exaustão (teto 2) no próximo turno.';
         banner.classList.remove('hidden');
@@ -353,8 +430,6 @@ var frasesPensamentoPC = [
       } else {
         banner.classList.add('hidden');
       }
-    } else {
-      banner.classList.add('hidden');
     }
 
     atualizarRadarTatico();
@@ -535,7 +610,6 @@ var frasesPensamentoPC = [
       atualizarComentario(texto, (resumo.caiuNaDourada || resumo.ativouMutacao) ? 'user-highlight' : 'normal');
     }
 
-    // Recalibra a dificuldade do PC com base no que acabou de acontecer
     calibrarDificuldadeAdaptativa(jogadaBrilhante, sofreuPenalidade);
 
     if (estadoAtual.encerrado) {

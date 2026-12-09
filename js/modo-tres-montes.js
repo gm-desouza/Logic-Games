@@ -1,5 +1,5 @@
 // ============================================================================
-// MODO 2: TRÊS MONTES (Risco/Recompensa + Exaustão + Dificuldade Adaptativa)
+// MODO 2: TRÊS MONTES (Risco/Recompensa + Exaustão + Personalidades da IA)
 // ============================================================================
 
 const ModoTresMontes = (function () {
@@ -74,6 +74,7 @@ const ModoTresMontes = (function () {
       pilhas: pilhasIniciais,
       pilhaSelecionada: 0,
       nivelAdaptativo: 0.50,
+      personalidadeIA: 'calculista',
       scoreUsuario: 0,
       scorePC: 0,
       impulsoUsuario: false,
@@ -178,6 +179,7 @@ const ModoTresMontes = (function () {
   function escolherJogadaComputador(estado) {
     var teto = obterLimiteDeRetirada(estado, true);
     var rigor = estado.nivelAdaptativo || 0.50;
+    var estilo = estado.personalidadeIA || 'calculista';
     var candidatas = [];
 
     for (var i = 0; i < 3; i++) {
@@ -192,17 +194,24 @@ const ModoTresMontes = (function () {
         var calc = calcularPontosJogada(estado, i, k, true);
         var nota = calc.pontos;
 
-        // O peso estratégico escala continuamente com o nível adaptativo
+        // O Caçador de Combos prioriza alinhar as 3 pilhas para o Golpe Carregado
         if (!estado.impulsoPC && k < 5 && verificarGatilhoImpulso(simulacao)) {
-          nota += 170 * rigor;
-        }
-        var xorResultante = simulacao[0] ^ simulacao[1] ^ simulacao[2];
-        if (xorResultante === 0) {
-          nota += 95 * rigor;
+          nota += (estilo === 'cacador' ? 240 : 160) * rigor;
         }
 
-        // Ruído inversamente proporcional ao rigor (mantém margem humana)
-        nota += Math.random() * (1 - rigor) * 140;
+        // O Calculista prioriza a paridade binária exata (soma XOR igual a zero)
+        var xorResultante = simulacao[0] ^ simulacao[1] ^ simulacao[2];
+        if (xorResultante === 0) {
+          nota += (estilo === 'calculista' ? 160 : 85) * rigor;
+        }
+
+        // O Sabotador deixa pilhas pequenas como isca para induzir penalidade de -120 pts
+        if (estilo === 'sabotador' && simulacao[i] > 0 && simulacao[i] <= 3) {
+          nota += 90 * rigor;
+        }
+
+        // Ruído humano proporcional ao nível adaptativo
+        nota += Math.random() * (1 - rigor) * 130;
 
         candidatas.push({ pilha: i, retirada: k, nota: nota });
       }

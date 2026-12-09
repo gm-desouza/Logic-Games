@@ -1,5 +1,5 @@
 // ============================================================================
-// MODO 1: CLÁSSICO (1 Pilha com Pontuação e Dificuldade Adaptativa)
+// MODO 1: CLÁSSICO (1 Pilha com Pontuação, IA Adaptativa e Personalidades)
 // ============================================================================
 
 const ModoClassico = (function () {
@@ -10,6 +10,7 @@ const ModoClassico = (function () {
       pecas: totalPecas,
       maxRetirada: maxRetirada,
       nivelAdaptativo: 0.50,
+      personalidadeIA: 'calculista',
       scoreUsuario: 0,
       scorePC: 0,
       computadorComeca: Math.random() < 0.5,
@@ -47,18 +48,29 @@ const ModoClassico = (function () {
     var passo = estado.maxRetirada + 1;
     var restoIdeal = estado.pecas % passo;
     var rigor = estado.nivelAdaptativo || 0.50;
+    var estilo = estado.personalidadeIA || 'calculista';
 
-    // Quanto maior o rigor adaptativo, maior a chance de o PC cravar a jogada matemática exata
-    if (restoIdeal > 0 && restoIdeal <= limite && Math.random() < rigor) {
+    // O Calculista tem bônus extra de precisão para cravar o número mágico
+    var chanceExata = (estilo === 'calculista') ? Math.min(0.95, rigor + 0.25) : rigor;
+    if (restoIdeal > 0 && restoIdeal <= limite && Math.random() < chanceExata) {
       return restoIdeal;
     }
 
-    // Caso contrário, mistura lances moderados (evitando entregar o jogo de graça se possível)
     var candidatas = [];
     for (var k = 1; k <= limite; k++) {
       var pontos = (k * k) * 10;
-      var ruído = Math.random() * (1 - rigor) * 120;
-      candidatas.push({ k: k, nota: pontos + ruído });
+      var nota = pontos;
+
+      if (estilo === 'cacador') {
+        // Caçador de Combos supervaloriza retiradas máximas
+        nota += k * 45;
+      } else if (estilo === 'sabotador') {
+        // Sabotador tenta deixar sobras quebradas que atrapalham a conta do jogador
+        if ((estado.pecas - k) % passo !== 0) nota += 40;
+      }
+
+      nota += Math.random() * (1 - rigor) * 110;
+      candidatas.push({ k: k, nota: nota });
     }
     candidatas.sort(function (a, b) { return b.nota - a.nota; });
     return candidatas[0].k;
