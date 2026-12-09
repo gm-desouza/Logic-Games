@@ -324,7 +324,8 @@
         : falaAberturaPers + ' Eu abro a partida desta vez!';
       atualizarComentario(msgAbertura, 'pc');
       atualizarInterface();
-      agendarTurnoComputador();
+      // Dá 7,5 segundos extras na abertura para lerem a personalidade antes do PC pensar
+      agendarTurnoComputador(7500);
     } else {
       var msgSuaVez = (modoSelecionado === 'tres-montes')
         ? falaAberturaPers + ' Escolhi ' + estadoAtual.pilhaCEscolhida + ' peças para a Pilha C. Sua vez, Pai e Gabriel!'
@@ -623,13 +624,14 @@
     agendarTurnoComputador();
   }
 
-  function agendarTurnoComputador() {
+  function agendarTurnoComputador(atrasoInicial) {
     limparTimerPendente();
+    var espera = (typeof atrasoInicial === 'number') ? atrasoInicial : 3500;
     timerTurno = setTimeout(function () {
       if (!estadoAtual || estadoAtual.encerrado) return;
       mostrarPensamentoPC(true);
       timerTurno = setTimeout(executarTurnoComputador, 4500);
-    }, 3500);
+    }, espera);
   }
 
   function executarTurnoComputador() {
